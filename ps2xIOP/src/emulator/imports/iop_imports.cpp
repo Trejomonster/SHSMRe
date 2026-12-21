@@ -1,0 +1,237 @@
+#include "iop_imports.h"
+#include "../iop_serialize.h"
+
+#include "../core/iop_memory.h"
+
+#include <algorithm>
+#include <cctype>
+#include <utility>
+
+namespace ps2x::iop::detail
+{
+    namespace
+    {
+        constexpr uint32_t kImportMagic = 0x41E00000u;
+        constexpr uint32_t kExportMagic = 0x41C00000u;
+
+        bool equalsIgnoreCase(std::string_view lhs, std::string_view rhs)
+        {
+            if (lhs.size() != rhs.size())
+                return false;
+            for (size_t i = 0; i < lhs.size(); ++i)
+            {
+                if (std::tolower(static_cast<unsigned char>(lhs[i])) !=
+                    std::tolower(static_cast<unsigned char>(rhs[i])))
+                    return false;
+            }
+            return true;
+        }
+
+        std::string trimLibraryName(const char *name)
+        {
+            size_t length = 0u;
+            while (length < 8u && name[length] != '\0')
+                ++length;
+            return std::string(name, length);
+        }
+    }
+
+    IopImportRegistry::IopImportRegistry(IopMemory &memory) noexcept
+        : m_memory(memory)
+    {
+    }
+
+    void IopImportRegistry::reset()
+    {
+        m_libraries.clear();
+    }
+
+    std::optional<IopImportCall> IopImportRegistry::decode(uint32_t pc) const
+    {
+        if (m_memory.read32(pc) != 0x03E00008u)
+            return std::nullopt;
+        const uint32_t delay = m_memory.read32(pc + 4u);
+        if ((delay & 0xFFFF0000u) != 0x24000000u)
+            return std::nullopt;
+
+        const uint32_t physicalPc = IopMemory::physicalAddress(pc);
+        const uint32_t searchBegin = physicalPc > 0x10000u ? physicalPc - 0x10000u : 0u;
+        for (uint32_t candidate = physicalPc & ~3u; candidate >= searchBegin + 20u; candidate -= 4u)
+        {
+            const uint32_t table = candidate - 20u;
+            if (m_memory.read32(table) != kImportMagic)
+            {
+                if (candidate == searchBegin + 20u)
+                    break;
+                continue;
+            }
+
+            char name[9]{};
+            for (uint32_t i = 0; i < 8u; ++i)
+                name[i] = static_cast<char>(m_memory.read8(table + 12u + i));
+            const uint32_t stubs = table + 20u;
+            if (physicalPc < stubs || ((physicalPc - stubs) & 7u) != 0u)
+                continue;
+
+            bool valid = false;
+            for (uint32_t stub = stubs;
+                 stub + 7u < IopMemory::RamSize && stub <= physicalPc;
+                 stub += 8u)
+            {
+                const uint32_t first = m_memory.read32(stub);
+                const uint32_t second = m_memory.read32(stub + 4u);
+                if (first == 0u && second == 0u)
+                    break;
+                if (stub == physicalPc)
+                {
+                    valid = true;
+                    break;
+                }
+            }
+            if (valid)
+            {
+                return IopImportCall{
+                    trimLibraryName(name),
+                    static_cast<uint16_t>(delay & 0xFFFFu),
+                    m_memory.read16(table + 8u),
+                };
+            }
+        }
+        return std::nullopt;
+    }
+
+    bool IopImportRegistry::registerExportTable(uint32_t address)
+    {
+        const uint32_t physical = IopMemory::physicalAddress(address);
+        if (physical + 20u > IopMemory::RamSize ||
+            m_memory.read32(physical) != kExportMagic)
+            return false;
+
+        char name[9]{};
+        for (uint32_t i = 0; i < 8u; ++i)
+            name[i] = static_cast<char>(m_memory.read8(physical + 12u + i));
+
+        ExportLibrary library;
+        library.tableAddress = physical;
+        library.version = m_memory.read16(physical + 8u);
+        library.name = trimLibraryName(name);
+        for (uint32_t cursor = physical + 20u; cursor + 3u < IopMemory::RamSize; cursor += 4u)
+        {
+            const uint32_t function = m_memory.read32(cursor);
+            if (function == 0u)
+                break;
+            library.functions.push_back(function);
+            if (library.functions.size() > 1024u)
+                return false;
+        }
+        m_libraries[physical] = std::move(library);
+        return true;
+    }
+
+    bool IopImportRegistry::releaseExportTable(uint32_t address)
+    {
+        return m_libraries.erase(IopMemory::physicalAddress(address)) != 0u;
+    }
+
+    const IopImportRegistry::ExportLibrary *IopImportRegistry::findLibrary(std::string_view name, std::optional<uint16_t> version) const
+    {
+        const ExportLibrary *selected = nullptr;
+        for (const auto &[address, library] : m_libraries)
+        {
+            (void)address;
+            if (!equalsIgnoreCase(library.name, name) ||
+                (version && (library.version >> 8u) != (*version >> 8u)))
+                continue;
+            // LOADCORE links by major version; a newer minor supersedes older exports.
+            if (!selected || library.version > selected->version)
+                selected = &library;
+        }
+        return selected;
+    }
+
+    uint32_t IopImportRegistry::findTable(std::string_view library, std::optional<uint16_t> version) const
+    {
+        const ExportLibrary *found = findLibrary(library, version);
+        return found ? found->tableAddress : 0u;
+    }
+
+    uint32_t IopImportRegistry::resolve(std::string_view library, uint16_t ordinal, std::optional<uint16_t> version) const
+    {
+        const ExportLibrary *found = findLibrary(library, version);
+        if (!found || ordinal >= found->functions.size())
+            return 0u;
+        return found->functions[ordinal];
+    }
+
+    int32_t IopImportRegistry::setRebootTimeLibraryHandlingMode(uint32_t address, uint32_t mode)
+    {
+        constexpr int32_t kLibraryNotFound = -213;
+        constexpr int32_t kIllegalLibrary = -214;
+
+        if (address == 0u)
+            return kIllegalLibrary;
+        const uint32_t physical = IopMemory::physicalAddress(address);
+        if (physical + 12u > IopMemory::RamSize)
+            return kLibraryNotFound;
+
+        const bool registered = m_libraries.find(physical) != m_libraries.end();
+        if (!registered && m_memory.read32(physical) != kExportMagic)
+            return kLibraryNotFound;
+
+        const uint16_t oldMode = m_memory.read16(physical + 10u);
+        m_memory.write16(physical + 10u, static_cast<uint16_t>((oldMode & ~6u) | (mode & 6u)));
+        return 0;
+    }
+
+    void IopImportRegistry::eraseRange(uint32_t base, uint32_t size)
+    {
+        for (auto library = m_libraries.begin(); library != m_libraries.end();)
+        {
+            if (library->first >= base && library->first < base + size)
+                library = m_libraries.erase(library);
+            else
+                ++library;
+        }
+    }
+
+    void IopImportRegistry::saveState(std::vector<uint8_t> &out) const
+    {
+        BinWriter w{out};
+        w.writePod(static_cast<uint32_t>(m_libraries.size()));
+        for (const auto &[k, lib] : m_libraries)
+        {
+            w.writePod(k);
+            w.writePod(lib.tableAddress);
+            w.writePod(lib.version);
+            w.writeString(lib.name);
+            w.writePod(static_cast<uint32_t>(lib.functions.size()));
+            if (!lib.functions.empty())
+                w.writeBytes(lib.functions.data(), lib.functions.size() * sizeof(uint32_t));
+        }
+    }
+
+    bool IopImportRegistry::loadState(const uint8_t *&cur, const uint8_t *end)
+    {
+        BinReader r{cur, end, true};
+        uint32_t cnt = 0u;
+        r.readPod(cnt);
+        m_libraries.clear();
+        for (uint32_t i = 0; i < cnt && r.ok; ++i)
+        {
+            uint32_t k = 0;
+            ExportLibrary lib{};
+            uint32_t fnCnt = 0u;
+            r.readPod(k);
+            r.readPod(lib.tableAddress);
+            r.readPod(lib.version);
+            r.readString(lib.name);
+            r.readPod(fnCnt);
+            lib.functions.resize(fnCnt);
+            if (fnCnt > 0u)
+                r.readBytes(lib.functions.data(), fnCnt * sizeof(uint32_t));
+            m_libraries[k] = std::move(lib);
+        }
+        cur = r.cur;
+        return r.ok;
+    }
+}

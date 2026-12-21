@@ -1,0 +1,2897 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Silent Hill: Shattered Memories · PC Recomp</title>
+<style>
+  :root {
+    --bg-deep: #070b11;
+    --bg-panel: rgba(13, 19, 29, 0.80);
+    --bg-card: rgba(16, 24, 36, 0.78);
+    --bg-card-hover: rgba(22, 33, 49, 0.88);
+    --border: rgba(138, 196, 232, 0.14);
+    --border-strong: rgba(112, 206, 255, 0.34);
+    --ice: #6fd3ff;
+    --ice-bright: #b6ebff;
+    --ice-glow: rgba(111, 211, 255, 0.28);
+    --emerald: #42e395;
+    --emerald-bg: rgba(66, 227, 149, 0.14);
+    --amber: #f5b942;
+    --amber-bg: rgba(245, 185, 66, 0.14);
+    --crimson: #ff5c6c;
+    --crimson-bg: rgba(255, 92, 108, 0.14);
+    --text: #eaf3fa;
+    --text-muted: #93a7ba;
+    --text-dim: #667b90;
+    --radius: 12px;
+    --sidebar-w: 232px;
+    --font: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg-deep); color: var(--text); font-family: var(--font); font-size: 13.5px; }
+
+  /* Background layers */
+  .bg-hero {
+    position: fixed; inset: 0; z-index: 0;
+    background: url('https://shsm.launcher/hero_bg.jpg') center center / cover no-repeat;
+    filter: brightness(0.68) saturate(0.95);
+    transform: scale(1.02);
+    transition: filter 0.3s ease;
+  }
+  body.on-home .bg-hero {
+    filter: brightness(0.84) saturate(1.02);
+  }
+  .bg-vignette {
+    position: fixed; inset: 0; z-index: 1;
+    background:
+      radial-gradient(ellipse at 72% 35%, rgba(16, 32, 48, 0.28) 0%, rgba(7, 11, 17, 0.88) 70%),
+      linear-gradient(90deg, rgba(7, 11, 17, 0.94) 0%, rgba(7, 11, 17, 0.72) 45%, rgba(7, 11, 17, 0.56) 100%),
+      linear-gradient(180deg, rgba(7, 11, 17, 0.45) 0%, rgba(7, 11, 17, 0.15) 45%, rgba(7, 11, 17, 0.92) 100%);
+    transition: background 0.3s ease;
+  }
+  body.on-home .bg-vignette {
+    background:
+      radial-gradient(ellipse at 55% 32%, rgba(16, 32, 48, 0.06) 0%, rgba(7, 11, 17, 0.52) 72%),
+      linear-gradient(180deg, rgba(7, 11, 17, 0.18) 0%, rgba(7, 11, 17, 0.05) 48%, rgba(5, 9, 15, 0.86) 100%);
+  }
+  #snowCanvas {
+    position: fixed; inset: 0; z-index: 2; pointer-events: none;
+  }
+
+  /* Top-Right Language Switcher */
+  .lang-switcher {
+    position: fixed;
+    top: 16px;
+    right: 24px;
+    z-index: 18;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 10px 5px 11px;
+    border-radius: 9px;
+    background: rgba(9, 15, 24, 0.74);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(138, 196, 232, 0.24);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    transition: border-color 0.18s ease, background 0.18s ease;
+  }
+  .lang-switcher:hover {
+    border-color: var(--border-strong);
+    background: rgba(14, 24, 38, 0.88);
+  }
+  .lang-switcher svg {
+    width: 15px;
+    height: 15px;
+    color: var(--ice);
+    flex-shrink: 0;
+  }
+  .lang-switcher select {
+    background: transparent;
+    border: none;
+    color: #eaf5ff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 4px 2px 0;
+    min-width: 96px;
+    cursor: pointer;
+    outline: none;
+  }
+  .lang-switcher select option {
+    background: #0c1420;
+    color: #eaf5ff;
+  }
+
+  /* Main layout */
+  .app {
+    position: relative; z-index: 3;
+    display: grid;
+    grid-template-columns: var(--sidebar-w) 1fr;
+    grid-template-rows: 1fr 72px;
+    height: 100vh;
+    width: 100vw;
+    transition: grid-template-columns 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body.sidebar-collapsed {
+    --sidebar-w: 66px;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    grid-row: 1 / 3;
+    background: rgba(8, 12, 19, 0.84);
+    backdrop-filter: blur(18px);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 18px 12px 16px;
+    overflow: hidden;
+  }
+  .brand {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 6px 16px 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+    min-height: 54px;
+  }
+  .brand-text {
+    min-width: 0;
+    overflow: hidden;
+    transition: opacity 0.16s ease;
+  }
+  .brand-eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ice);
+    font-weight: 700;
+    margin-bottom: 4px;
+    white-space: nowrap;
+  }
+  .brand-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    line-height: 1.2;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 3px;
+    white-space: nowrap;
+  }
+
+  .sidebar-toggle {
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(20, 31, 46, 0.72);
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .sidebar-toggle:hover {
+    color: #fff;
+    border-color: var(--border-strong);
+    background: rgba(111, 211, 255, 0.14);
+  }
+  .sidebar-toggle svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.22s ease;
+  }
+
+  body.sidebar-collapsed .brand {
+    justify-content: center;
+    padding: 4px 0 14px;
+  }
+  body.sidebar-collapsed .brand-text {
+    display: none;
+  }
+  body.sidebar-collapsed .sidebar-toggle svg {
+    transform: rotate(180deg);
+  }
+
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+  }
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .nav-btn:hover {
+    background: rgba(111, 211, 255, 0.08);
+    color: var(--text);
+  }
+  .nav-btn.active {
+    background: linear-gradient(90deg, rgba(111, 211, 255, 0.18), rgba(111, 211, 255, 0.05));
+    border-color: var(--border-strong);
+    color: #fff;
+    box-shadow: 0 0 18px rgba(111, 211, 255, 0.10);
+  }
+  .nav-btn svg { width: 17px; height: 17px; flex-shrink: 0; opacity: 0.86; }
+  .nav-btn.active svg { color: var(--ice); opacity: 1; }
+  .nav-label { overflow: hidden; text-overflow: ellipsis; }
+
+  body.sidebar-collapsed .nav-btn {
+    justify-content: center;
+    padding: 10px 0;
+    gap: 0;
+  }
+  body.sidebar-collapsed .nav-label {
+    display: none;
+  }
+
+  .sidebar-footer {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    padding-left: 8px;
+    font-size: 11px;
+    color: var(--text-dim);
+    line-height: 1.45;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .sidebar-footer strong { color: var(--text-muted); font-weight: 600; }
+  body.sidebar-collapsed .sidebar-footer {
+    display: none;
+  }
+
+  /* Content Area */
+  .content {
+    grid-column: 2;
+    grid-row: 1;
+    overflow-y: auto;
+    padding: 46px 32px 24px;
+  }
+  body.on-home .content {
+    grid-row: 1 / 3;
+    padding: 0;
+    overflow: hidden;
+  }
+  body.on-home .footer {
+    display: none;
+  }
+  .content::-webkit-scrollbar { width: 7px; }
+  .content::-webkit-scrollbar-thumb { background: rgba(138, 196, 232, 0.22); border-radius: 4px; }
+  .content::-webkit-scrollbar-track { background: transparent; }
+
+  .page { display: none; animation: fadeIn 0.18s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Minimalist Official-Launcher Home Stage */
+  #page-home.active {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 40px 48px 46px;
+    gap: 32px;
+  }
+  .home-logo-wrap {
+    display: flex;
+    align-items: flex-end;
+    max-width: 52%;
+  }
+  .home-logo {
+    display: block;
+    max-width: 460px;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 24px rgba(111, 211, 255, 0.18));
+    pointer-events: none;
+  }
+  .home-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    width: 320px;
+    flex-shrink: 0;
+  }
+  .home-config-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 10px;
+    border: 1px solid rgba(138, 196, 232, 0.28);
+    background: rgba(11, 18, 28, 0.72);
+    backdrop-filter: blur(14px);
+    color: var(--ice-bright);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .home-config-btn:hover {
+    background: rgba(20, 33, 50, 0.88);
+    border-color: var(--ice);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  }
+  .home-config-btn svg { width: 16px; height: 16px; opacity: 0.9; }
+  .home-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 8px currentColor;
+    margin-left: auto;
+  }
+  .home-dot.ok { background: var(--emerald); }
+  .home-dot.err { background: var(--crimson); }
+
+  .home-play-btn {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    height: 76px;
+    padding: 0 28px;
+    border-radius: 12px;
+    border: 1px solid rgba(165, 180, 195, 0.18);
+    background: rgba(28, 36, 46, 0.74);
+    backdrop-filter: blur(12px);
+    color: rgba(180, 194, 208, 0.42);
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+    cursor: not-allowed;
+    transition: all 0.25s ease;
+  }
+  .home-play-btn.frost-ready {
+    cursor: pointer;
+    border: 1.5px solid rgba(118, 198, 240, 0.52);
+    background:
+      radial-gradient(ellipse at 16% 18%, rgba(86, 178, 230, 0.22) 0%, transparent 48%),
+      radial-gradient(ellipse at 86% 84%, rgba(56, 140, 198, 0.24) 0%, transparent 52%),
+      linear-gradient(155deg, #0b2238 0%, #071728 45%, #0c2a44 82%, #061321 100%);
+    color: #d9f2ff;
+    text-shadow: 0 0 14px rgba(100, 205, 255, 0.55), 0 2px 6px rgba(0, 0, 0, 0.9);
+    animation: frostBreath 4.2s ease-in-out infinite;
+  }
+  .home-play-btn.frost-ready::before {
+    content: "";
+    position: absolute;
+    inset: -25%;
+    background: linear-gradient(
+      118deg,
+      transparent 38%,
+      rgba(90, 190, 245, 0.08) 45%,
+      rgba(180, 236, 255, 0.26) 50%,
+      rgba(65, 160, 220, 0.08) 55%,
+      transparent 62%
+    );
+    transform: translateX(-130%) skewX(-18deg);
+    animation: frostGlint 5.6s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .home-play-btn.frost-ready::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 11px;
+    box-shadow:
+      inset 0 0 24px rgba(3, 10, 20, 0.92),
+      inset 0 0 10px rgba(115, 205, 250, 0.28),
+      inset 0 1px 1px rgba(190, 238, 255, 0.42);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .home-play-btn .ice-cracks {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.3s ease, filter 0.3s ease;
+  }
+  .home-play-btn.frost-ready .ice-cracks {
+    opacity: 0.72;
+    animation: crackPulse 4.2s ease-in-out infinite;
+  }
+  .home-play-btn.frost-ready:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: rgba(165, 226, 255, 0.86);
+    background:
+      radial-gradient(ellipse at 16% 18%, rgba(110, 205, 255, 0.30) 0%, transparent 50%),
+      radial-gradient(ellipse at 86% 84%, rgba(76, 172, 232, 0.30) 0%, transparent 54%),
+      linear-gradient(155deg, #0e2c48 0%, #091d32 45%, #11385a 82%, #071728 100%);
+    color: #f0faff;
+    text-shadow: 0 0 18px rgba(140, 224, 255, 0.85), 0 2px 8px rgba(0, 0, 0, 0.95);
+    box-shadow:
+      0 0 28px rgba(55, 162, 225, 0.45),
+      0 12px 34px rgba(2, 10, 22, 0.85);
+  }
+  .home-play-btn.frost-ready:hover:not(:disabled) .ice-cracks {
+    opacity: 1;
+    filter: drop-shadow(0 0 5px rgba(145, 226, 255, 0.85));
+  }
+  .home-play-btn.frost-ready:active:not(:disabled) {
+    transform: translateY(0) scale(0.992);
+  }
+  @keyframes frostBreath {
+    0%, 100% {
+      box-shadow: 0 10px 28px rgba(2, 10, 20, 0.82), 0 0 14px rgba(58, 154, 214, 0.22);
+    }
+    50% {
+      box-shadow: 0 12px 34px rgba(2, 12, 24, 0.90), 0 0 26px rgba(96, 198, 248, 0.42);
+    }
+  }
+  @keyframes crackPulse {
+    0%, 100% { opacity: 0.58; filter: drop-shadow(0 0 2px rgba(110, 205, 255, 0.35)); }
+    50% { opacity: 0.88; filter: drop-shadow(0 0 5px rgba(155, 232, 255, 0.65)); }
+  }
+  @keyframes frostGlint {
+    0%, 60% { transform: translateX(-130%) skewX(-18deg); opacity: 0; }
+    68% { opacity: 1; }
+    92% { transform: translateX(130%) skewX(-18deg); opacity: 0.85; }
+    100% { transform: translateX(130%) skewX(-18deg); opacity: 0; }
+  }
+  .home-play-btn .play-ico { width: 20px; height: 20px; fill: currentColor; position: relative; z-index: 3; filter: drop-shadow(0 0 6px rgba(120, 212, 255, 0.5)); }
+  .home-play-btn span { position: relative; z-index: 3; }
+
+  /* Hero Header (inner pages) */
+  .hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--ice);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .hero h1 {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #fff;
+    text-shadow: 0 2px 18px rgba(0,0,0,0.65);
+  }
+  .hero-desc {
+    color: var(--text-muted);
+    margin-top: 5px;
+    font-size: 13px;
+    max-width: 640px;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border: 1px solid;
+    white-space: nowrap;
+    backdrop-filter: blur(10px);
+  }
+  .status-pill.ok { background: var(--emerald-bg); border-color: rgba(66, 227, 149, 0.45); color: var(--emerald); }
+  .status-pill.warn { background: var(--amber-bg); border-color: rgba(245, 185, 66, 0.45); color: var(--amber); }
+  .status-pill.err { background: var(--crimson-bg); border-color: rgba(255, 92, 108, 0.45); color: var(--crimson); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+
+  /* Cards & Grids */
+  .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
+  .card {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+
+  /* Gate / Dropzone */
+  .dropzone {
+    border: 1.5px dashed rgba(111, 211, 255, 0.36);
+    border-radius: 10px;
+    background: rgba(111, 211, 255, 0.04);
+    padding: 16px;
+    transition: all 0.16s ease;
+  }
+  .dropzone.verified {
+    border-style: solid;
+    border-color: rgba(66, 227, 149, 0.42);
+    background: rgba(66, 227, 149, 0.05);
+  }
+  .dropzone.invalid {
+    border-style: solid;
+    border-color: rgba(255, 92, 108, 0.5);
+    background: rgba(255, 92, 108, 0.06);
+  }
+  .path-box {
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    color: var(--ice-bright);
+    background: rgba(6, 10, 16, 0.72);
+    border: 1px solid var(--border);
+    padding: 8px 11px;
+    border-radius: 7px;
+    word-break: break-all;
+    margin: 10px 0 12px;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+
+  .checks-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(7, 11, 17, 0.55);
+    border: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .check-badge {
+    width: 18px; height: 18px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800; flex-shrink: 0; margin-top: 1px;
+  }
+  .check-badge.ok { background: var(--emerald-bg); color: var(--emerald); }
+  .check-badge.bad { background: var(--crimson-bg); color: var(--crimson); }
+  .check-name { font-weight: 700; color: #fff; }
+  .check-detail { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+  /* Controls */
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 11px 0;
+    border-bottom: 1px solid rgba(138, 196, 232, 0.08);
+  }
+  .setting-row:last-child { border-bottom: none; padding-bottom: 2px; }
+  .setting-label { font-weight: 600; color: #f1f7fc; font-size: 13px; }
+  .setting-help { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+  select, input[type="text"] {
+    background: rgba(8, 13, 21, 0.9);
+    color: #fff;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-family: inherit;
+    font-size: 12.5px;
+    outline: none;
+    min-width: 185px;
+  }
+  select:focus, input[type="text"]:focus { border-color: var(--ice); }
+
+  .seg {
+    display: inline-flex;
+    background: rgba(7, 11, 17, 0.78);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .seg button {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .seg button.active {
+    background: var(--ice);
+    color: #06101a;
+  }
+
+  .slider-wrap { display: flex; align-items: center; gap: 12px; min-width: 240px; }
+  input[type="range"] { flex: 1; accent-color: var(--ice); cursor: pointer; height: 6px; }
+  .slider-val { min-width: 58px; text-align: right; font-weight: 700; color: var(--ice-bright); font-variant-numeric: tabular-nums; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(24, 35, 52, 0.85);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover:not(:disabled) { background: rgba(34, 50, 74, 0.95); border-color: var(--border-strong); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(135deg, #4cc5f7 0%, #2488c7 100%);
+    border-color: rgba(182, 235, 255, 0.5);
+    color: #04101a;
+    font-weight: 800;
+  }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.1); box-shadow: 0 0 22px var(--ice-glow); }
+  .btn-danger { background: rgba(255, 92, 108, 0.16); border-color: rgba(255, 92, 108, 0.4); color: #ff98a3; }
+
+  /* Hardware strip */
+  .hw-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 6px;
+  }
+  .hw-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 13px;
+  }
+  .hw-k { font-size: 10.5px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); font-weight: 700; }
+  .hw-v { font-size: 12.5px; font-weight: 700; color: #fff; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Pipeline progress */
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stage-box {
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: rgba(7, 11, 17, 0.65);
+    border: 1px solid var(--border);
+  }
+  .stage-box.active { border-color: var(--ice); background: rgba(111, 211, 255, 0.09); }
+  .stage-box.done { border-color: rgba(66, 227, 149, 0.45); background: rgba(66, 227, 149, 0.08); }
+  .stage-num { font-size: 10.5px; color: var(--text-dim); font-weight: 700; text-transform: uppercase; }
+  .stage-name { font-size: 12.5px; font-weight: 700; color: #fff; margin-top: 2px; }
+  .stage-state { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+  .prog-track {
+    height: 9px; border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    overflow: hidden;
+    margin: 10px 0 8px;
+  }
+  .prog-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #37a4e0, #8de2ff);
+    transition: width 0.12s linear;
+  }
+  .console-log {
+    height: 185px;
+    overflow-y: auto;
+    background: rgba(5, 8, 13, 0.88);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    color: #bdd3e6;
+    line-height: 1.45;
+    user-select: text;
+    margin-top: 12px;
+  }
+
+  /* Savestates table */
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid rgba(138, 196, 232, 0.10); font-size: 12.5px; }
+  th { color: var(--text-dim); font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; }
+
+  /* Sticky Footer (inner pages) */
+  .footer {
+    grid-column: 2;
+    grid-row: 2;
+    background: rgba(8, 12, 19, 0.90);
+    backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+  }
+  .footer-left { display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--text-muted); }
+  .dirty-badge {
+    display: none;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--amber-bg);
+    border: 1px solid rgba(245, 185, 66, 0.4);
+    color: var(--amber);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .dirty-badge.show { display: inline-flex; }
+  .footer-actions { display: flex; align-items: center; gap: 12px; }
+  .play-cta {
+    padding: 11px 28px;
+    font-size: 14px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+
+  .toast {
+    position: fixed;
+    right: 26px;
+    bottom: 88px;
+    z-index: 20;
+    padding: 10px 16px;
+    border-radius: 9px;
+    background: rgba(12, 19, 30, 0.96);
+    border: 1px solid var(--border-strong);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+  }
+  body.on-home .toast { bottom: 26px; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body class="on-home">
+  <div class="bg-hero"></div>
+  <div class="bg-vignette"></div>
+  <canvas id="snowCanvas"></canvas>
+
+  <!-- Top-Right Language Dropdown -->
+  <div class="lang-switcher" title="Language / Idioma">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="2" y1="12" x2="22" y2="12"/>
+      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+    </svg>
+    <select id="langSelect" onchange="setLang(this.value)">
+      <option value="es">Español</option>
+      <option value="en">English</option>
+      <option value="pt">Português</option>
+      <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+      <option value="ja">日本語</option>
+    </select>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-text">
+          <div class="brand-eyebrow">PC RECOMP · VULKAN</div>
+          <div class="brand-title">Shattered Memories</div>
+          <div class="brand-sub" data-i18n="brand_sub">Edición Nativa · SLUS_218.99</div>
+        </div>
+        <button class="sidebar-toggle" id="btnToggleSidebar" onclick="toggleSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-page="home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+          <span class="nav-label" data-i18n="nav_home">Inicio</span>
+        </button>
+        <button class="nav-btn" data-page="setup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+          <span class="nav-label" data-i18n="nav_setup">Configuración</span>
+        </button>
+        <button class="nav-btn" data-page="graphics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          <span class="nav-label" data-i18n="nav_graphics">Gráficos</span>
+        </button>
+        <button class="nav-btn" data-page="audio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span class="nav-label" data-i18n="nav_audio">Audio</span>
+        </button>
+        <button class="nav-btn" data-page="controls">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="10" x2="6.01" y2="10"/><line x1="10" y1="10" x2="10.01" y2="10"/><line x1="14" y1="10" x2="14.01" y2="10"/><line x1="18" y1="10" x2="18.01" y2="10"/><line x1="7" y1="14" x2="17" y2="14"/></svg>
+          <span class="nav-label" data-i18n="nav_controls">Controles</span>
+        </button>
+        <button class="nav-btn" data-page="accessibility">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="4" r="2"/><path d="M5 9h14"/><path d="M12 9v11"/><path d="M9 20l3-6 3 6"/></svg>
+          <span class="nav-label" data-i18n="nav_accessibility">Accesibilidad</span>
+        </button>
+        <button class="nav-btn" data-page="build">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <span class="nav-label" data-i18n="nav_build">Compilación</span>
+        </button>
+        <button class="nav-btn" data-page="saves">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+          <span class="nav-label" data-i18n="nav_saves">Estados (F5)</span>
+        </button>
+        <button class="nav-btn" data-page="advanced">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.44 1.07H21a2 2 0 1 1 0 4h-.09c-.65.07-1.18.47-1.51 1z"/></svg>
+          <span class="nav-label" data-i18n="nav_advanced">Avanzado</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <strong data-i18n="sb_byog">Requiere copia propia</strong><br>
+        SLUS_218.99 (PS2 USA)<br>
+        <span data-i18n="sb_nocopyright">Sin archivos con copyright</span>
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- MINIMALIST OFFICIAL-LAUNCHER HOME -->
+      <section class="page active" id="page-home">
+        <div class="home-logo-wrap">
+          <img class="home-logo" src="https://shsm.launcher/game_logo.png" alt="Silent Hill: Shattered Memories">
+        </div>
+
+        <div class="home-actions">
+          <button class="home-config-btn" onclick="navigateTo('setup')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+            <span id="homeConfigLabel" data-i18n="home_config">Configuración del Juego</span>
+            <span class="home-dot err" id="homeStatusDot"></span>
+          </button>
+          <button class="home-play-btn" id="btnHomePlay" onclick="onHomePlayClick()">
+            <svg class="ice-cracks" viewBox="0 0 320 76" preserveAspectRatio="none" fill="none">
+              <path d="M0 14 L24 22 L42 15 L63 29 L86 24 M24 22 L19 41 L36 53 L28 76 M42 15 L52 0 M63 29 L74 48 L96 58 M19 41 L0 49 M36 53 L56 62"
+                    stroke="rgba(170,232,255,0.68)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12 0 L24 22 L48 36 L68 38 M36 53 L47 76 M74 48 L66 76"
+                    stroke="rgba(120,206,248,0.38)" stroke-width="0.8"/>
+              <path d="M320 56 L292 48 L272 58 L248 42 L222 49 M292 48 L298 25 L278 14 L288 0 M272 58 L260 76 M248 42 L236 22 L214 13 M298 25 L320 18 M278 14 L258 8"
+                    stroke="rgba(170,232,255,0.68)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M306 76 L292 48 L264 34 L244 31 M278 14 L268 0 M236 22 L246 0"
+                    stroke="rgba(120,206,248,0.38)" stroke-width="0.8"/>
+              <path d="M128 0 L138 14 L152 19 M194 76 L183 61 L168 57"
+                    stroke="rgba(155,224,255,0.34)" stroke-width="0.85"/>
+            </svg>
+            <svg class="play-ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span id="btnHomePlayText">JUGAR</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- CONFIGURACIÓN -->
+      <section class="page" id="page-setup">
+        <div class="hero">
+          <div>
+            <div class="hero-kicker" data-i18n="setup_kicker">RECOMPILACIÓN ESTÁTICA NATIVA · VULKAN + AVX2</div>
+            <h1 data-i18n="setup_title">Configuración del Juego</h1>
+            <p class="hero-desc" data-i18n="setup_desc">Selecciona tu copia legal de PlayStation 2 (SLUS_218.99) y ajusta rápidamente las opciones principales.</p>
+          </div>
+          <div id="heroPill" class="status-pill warn"><span class="dot"></span><span id="heroPillText">COPIA DEL JUEGO REQUERIDA</span></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">
+              <span data-i18n="gate_title">1. Copia del Juego Obligatoria (SLUS_218.99)</span>
+              <span style="font-size:11px; color:var(--ice)" data-i18n="gate_sha">SHA-256 Verificado</span>
+            </div>
+            <div class="card-sub" data-i18n="gate_sub">
+              Este launcher no incluye archivos del juego. Selecciona o arrastra aquí tu imagen .ISO/.BIN o tu carpeta extraída que contenga SLUS_218.99 (edición PS2 USA).
+            </div>
+
+            <div id="gateDropzone" class="dropzone">
+              <div style="font-size:12px; color:var(--text-muted);" id="gateSummary">Ninguna copia seleccionada todavía.</div>
+              <div class="path-box" id="gatePath">Arrastra aquí tu archivo .ISO o carpeta del juego...</div>
+              <div class="btn-row">
+                <button class="btn" onclick="send({action:'pickIso'})" data-i18n="btn_pick_iso">Seleccionar ISO (.iso / .bin)</button>
+                <button class="btn" onclick="send({action:'pickFolder'})" data-i18n="btn_pick_folder">Seleccionar Carpeta</button>
+                <button class="btn btn-primary" id="btnPrepareQuick" style="display:none" onclick="startPrepare(false)" data-i18n="btn_prepare_quick">Preparar y Compilar</button>
+              </div>
+              <div class="checks-grid" id="checksGrid"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span data-i18n="quick_title">2. Ajustes Rápidos</span></div>
+            <div class="card-sub" data-i18n="quick_sub">Los cambios se sincronizan directamente con pc_settings.ini y el menú integrado del juego.</div>
+
+            <div class="setting-row">
+              <div><div class="setting-label" data-i18n="lbl_internal_res">Resolución Interna</div><div class="setting-help" data-i18n="hlp_internal_res">Calidad de renderizado Vulkan</div></div>
+              <select id="q_internalResIdx" onchange="setPc('internalResIdx', +this.value)">
+                <option value="0" data-i18n="opt_native">Nativa (PS2)</option>
+                <option value="1">1366 × 768</option>
+                <option value="2">1920 × 1080 (1080p)</option>
+                <option value="3">2560 × 1440 (1440p)</option>
+                <option value="4">3840 × 2160 (4K)</option>
+                <option value="5" data-i18n="opt_auto_mon">AUTO (Monitor)</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div><div class="setting-label" data-i18n="lbl_target_fps">FPS Objetivo</div><div class="setting-help" data-i18n="hlp_target_fps_auto">Vinculado automáticamente a los Hz del monitor</div></div>
+              <select id="q_targetFps" onchange="setPc('targetFps', +this.value)">
+                <option value="0" class="opt-auto-fps">AUTO (Monitor Hz)</option>
+                <option value="60">60 FPS</option>
+                <option value="90">90 FPS</option>
+                <option value="120">120 FPS</option>
+                <option value="144">144 FPS</option>
+                <option value="165">165 FPS</option>
+                <option value="240">240 FPS</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div><div class="setting-label" data-i18n="lbl_display_mode">Modo de Pantalla</div></div>
+              <div class="seg">
+                <button id="q_win" onclick="setPc('fullscreen', false)" data-i18n="opt_windowed">Ventana</button>
+                <button id="q_fs" onclick="setPc('fullscreen', true)" data-i18n="opt_fullscreen">Pantalla Completa</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div><div class="setting-label">V-Sync</div></div>
+              <div class="seg">
+                <button id="q_voff" onclick="setPc('vsync', false)">OFF</button>
+                <button id="q_von" onclick="setPc('vsync', true)">ON</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hw-strip">
+          <div class="hw-box"><div class="hw-k" data-i18n="hw_gpu">GPU Vulkan</div><div class="hw-v" id="hwGpu">...</div></div>
+          <div class="hw-box"><div class="hw-k" data-i18n="hw_cpu">Procesador</div><div class="hw-v" id="hwCpu">...</div></div>
+          <div class="hw-box"><div class="hw-k" data-i18n="hw_mon">Monitor</div><div class="hw-v" id="hwMon">1920×1080</div></div>
+          <div class="hw-box"><div class="hw-k" data-i18n="hw_runner">Ejecutable Nativo</div><div class="hw-v" id="hwRunner">...</div></div>
+        </div>
+      </section>
+
+      <!-- GRAPHICS & PERFORMANCE -->
+      <section class="page" id="page-graphics">
+        <div class="hero"><div><div class="hero-kicker" data-i18n="gfx_kicker">VIDEO, RENDIMIENTO Y POSTPROCESADO</div><h1 data-i18n="gfx_title">Gráficos y Rendimiento</h1></div></div>
+
+        <div class="card">
+          <div class="card-title"><span data-i18n="gfx_card_disp">Pantalla y Rendimiento</span></div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_display_mode">Modo de Pantalla</div><div class="setting-help" data-i18n="hlp_display_mode">Ventana o Pantalla Completa sin bordes (oculta el cursor)</div></div>
+            <div class="seg">
+              <button id="g_win" onclick="setPc('fullscreen', false)" data-i18n="opt_windowed">Ventana</button>
+              <button id="g_fs" onclick="setPc('fullscreen', true)" data-i18n="opt_fullscreen_short">Completa</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_win_res">Resolución de Ventana</div><div class="setting-help" data-i18n="hlp_win_res">Tamaño cuando juegas en modo ventana</div></div>
+            <select id="g_windowResIdx" onchange="setPc('windowResIdx', +this.value)">
+              <option value="0">1280 × 720</option>
+              <option value="1">1600 × 900</option>
+              <option value="2">1920 × 1080</option>
+              <option value="3">2560 × 1440</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_internal_res">Resolución Interna</div><div class="setting-help" data-i18n="hlp_internal_res_3d">Resolución de renderizado Vulkan 3D</div></div>
+            <select id="g_internalResIdx" onchange="setPc('internalResIdx', +this.value)">
+              <option value="0" data-i18n="opt_native">Nativa (PS2)</option>
+              <option value="1">1366 × 768</option>
+              <option value="2">1920 × 1080</option>
+              <option value="3">2560 × 1440</option>
+              <option value="4">3840 × 2160 (4K)</option>
+              <option value="5" data-i18n="opt_auto_mon">AUTO (Monitor)</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_aspect">Relación de Aspecto</div></div>
+            <select id="g_aspectMode" onchange="setPc('aspectMode', +this.value)">
+              <option value="0" data-i18n="opt_ar_wide">16:9 Panorámico</option>
+              <option value="1" data-i18n="opt_ar_classic">4:3 Clásico</option>
+              <option value="2" data-i18n="opt_ar_stretch">Estirado</option>
+              <option value="3">21:9 Ultrawide</option>
+              <option value="4">32:9 Superwide</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_engine_fps">FPS Objetivo del Motor</div><div class="setting-help" data-i18n="hlp_engine_fps">Soporte nativo hasta 240 FPS con delta-time en tiempo real</div></div>
+            <select id="p_targetFps" onchange="setPc('targetFps', +this.value)">
+              <option value="0" class="opt-auto-fps">AUTO (Monitor Hz)</option>
+              <option value="60">60 FPS</option>
+              <option value="90">90 FPS</option>
+              <option value="120">120 FPS</option>
+              <option value="144">144 FPS</option>
+              <option value="165">165 FPS</option>
+              <option value="240">240 FPS</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label">V-Sync</div></div>
+            <div class="seg">
+              <button id="p_voff" onclick="setPc('vsync', false)">OFF</button>
+              <button id="p_von" onclick="setPc('vsync', true)">ON</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_hud">HUD de Rendimiento (F3)</div><div class="setting-help" data-i18n="hlp_hud">Muestra FPS reales, 1% Low, gráfica de frametime, GPU, CPU y RAM</div></div>
+            <div class="seg">
+              <button id="p_hud0" onclick="setPc('showPerfHud', false)">OFF</button>
+              <button id="p_hud1" onclick="setPc('showPerfHud', true)">ON</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span data-i18n="gfx_card_qual">Calidad Visual y Mejoras</span></div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_tex_filter">Filtrado de Texturas</div></div>
+            <select id="g_texFilterMode" onchange="setPc('texFilterMode', +this.value)">
+              <option value="0" data-i18n="opt_tf_native">PS2 Nativo</option>
+              <option value="1" data-i18n="opt_tf_bilinear">Bilineal</option>
+              <option value="2" data-i18n="opt_tf_nearest">Nearest (Nítido)</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_aniso">Filtrado Anisotrópico</div></div>
+            <select id="g_anisoLevel" onchange="setPc('anisoLevel', +this.value)">
+              <option value="1">OFF</option>
+              <option value="4">4x</option>
+              <option value="8">8x</option>
+              <option value="16">16x</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label">Anti-Aliasing (FXAA)</div></div>
+            <div class="seg">
+              <button id="g_fxaa0" onclick="setPc('fxaa', false)">OFF</button>
+              <button id="g_fxaa1" onclick="setPc('fxaa', true)">FXAA</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_cas">Nitidez (CAS)</div></div>
+            <div class="slider-wrap">
+              <input type="range" id="g_cas" min="0" max="1" step="0.1" oninput="setPc('casSharpness', +this.value)">
+              <span class="slider-val" id="g_casVal">0%</span>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_shadow_soft">Suavizado de Sombras</div><div class="setting-help" data-i18n="hlp_shadow_soft">Suaviza bordes de sombras proyectadas por la linterna</div></div>
+            <select id="g_shadowSoft" onchange="setPc('shadowSoftness', +this.value)">
+              <option value="0">OFF</option>
+              <option value="1" data-i18n="opt_low">Bajo</option>
+              <option value="2" data-i18n="opt_high">Alto</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label">Gamma (PC)</div></div>
+            <div class="slider-wrap">
+              <input type="range" id="g_gamma" min="0.80" max="1.30" step="0.05" oninput="setPc('gamma', +this.value)">
+              <span class="slider-val" id="g_gammaVal">1.25</span>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_contrast">Contraste</div></div>
+            <div class="slider-wrap">
+              <input type="range" id="g_contrast" min="0.80" max="1.30" step="0.05" oninput="setPc('contrast', +this.value)">
+              <span class="slider-val" id="g_contrastVal">1.00</span>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_sat">Saturación</div></div>
+            <div class="slider-wrap">
+              <input type="range" id="g_sat" min="0.50" max="1.50" step="0.10" oninput="setPc('saturation', +this.value)">
+              <span class="slider-val" id="g_satVal">100%</span>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_temp">Tono de Color (Frío / Cálido)</div></div>
+            <div class="slider-wrap">
+              <input type="range" id="g_temp" min="-1" max="1" step="0.2" oninput="setPc('colorTemp', +this.value)">
+              <span class="slider-val" id="g_tempVal">0</span>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_static">Filtro de Estática / Grano (0–10)</div><div class="setting-help" data-i18n="hlp_static">Nivel 0 desactiva la estática por completo; nivel 10 es el efecto original de PS2</div></div>
+            <div class="slider-wrap">
+              <input type="range" id="p_static" min="0" max="10" step="1" oninput="setPc('staticFilter', +this.value)">
+              <span class="slider-val" id="p_staticVal">OFF (0)</span>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_fov">FOV en Gameplay (Fuera del consultorio)</div><div class="setting-help" data-i18n="hlp_fov">Amplía o reduce el campo de visión al explorar (-15° a +35°)</div></div>
+            <div class="slider-wrap">
+              <input type="range" id="p_fov" min="-15" max="35" step="1" oninput="setPc('gameplayFovOffset', +this.value)">
+              <span class="slider-val" id="p_fovVal">+20°</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span data-i18n="hotkeys_title">Atajos dentro del juego</span></div>
+          <div class="card-sub" style="margin-bottom:0" data-i18n="hotkeys_desc">
+            F3: Mostrar/Ocultar HUD · F4: Gráficos y Audio PC · F5: Gestor de 10 Estados · F7: Carga rápida · F11 / Alt+Enter: Pantalla completa
+          </div>
+        </div>
+      </section>
+
+      <!-- AUDIO -->
+      <section class="page" id="page-audio">
+        <div class="hero">
+          <div>
+            <div class="hero-kicker" data-i18n="aud_kicker">ENRUTADO DE AUDIO Y ALTAVOZ DUALSENSE</div>
+            <h1 data-i18n="aud_title">Audio (PC)</h1>
+            <p class="hero-desc" data-i18n="aud_desc">Configura la salida y volumen de las llamadas, mensajes del celular y grabadoras. Si no tienes DualSense conectado, todo sonará automáticamente por tu dispositivo predeterminado de Windows.</p>
+          </div>
+          <button class="btn" onclick="send({action:'refresh'})" data-i18n="btn_refresh_dev">Refrescar dispositivos</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span data-i18n="aud_gen_title">Audio General</span></div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_master_vol">Volumen Maestro (0–10)</div></div>
+            <div class="slider-wrap">
+              <input type="range" id="a_masterVol" min="0" max="10" step="1" oninput="setPc('masterVolume', +this.value)">
+              <span class="slider-val" id="a_masterVolVal">100%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span data-i18n="aud_phone_title">Llamadas, Mensajes y Teclado del Celular</span></div>
+          <div class="card-sub" data-i18n="aud_phone_sub">Incluye llamadas entrantes y salientes, audios reproducidos desde Mensajes y los tonos del teclado numérico (0–9, *, #).</div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_out_dev">Dispositivo de Salida</div><div class="setting-help" data-i18n="hlp_phone_dev">Enruta las llamadas al altavoz del DualSense o a otro dispositivo</div></div>
+            <select id="p_phoneAudioDevice" onchange="setPc('phoneAudioDevice', this.value)" style="max-width:300px;"></select>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_phone_vol">Volumen de Llamadas (0–10)</div><div class="setting-help" data-i18n="hlp_vol_scale">0 = Silencio · 5 = Nivel estándar · 6–10 = Amplificación extra</div></div>
+            <div class="slider-wrap">
+              <input type="range" id="a_phoneVol" min="0" max="10" step="1" oninput="setPc('phoneCallVol', +this.value)">
+              <span class="slider-val" id="p_phoneVolVal">5 / 10</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span data-i18n="aud_vn_title">Notas de Voz y Grabadoras del Escenario</span></div>
+          <div class="card-sub" data-i18n="aud_vn_sub">Control independiente para contestadoras, grabadoras y notas de voz encontradas durante la exploración.</div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_out_dev">Dispositivo de Salida</div><div class="setting-help" data-i18n="hlp_vn_dev">Enruta grabadoras y notas de voz al altavoz del DualSense o a otro dispositivo</div></div>
+            <select id="p_voiceNoteAudioDevice" onchange="setPc('voiceNoteAudioDevice', this.value)" style="max-width:300px;"></select>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_vn_vol">Volumen de Notas de Voz (0–10)</div><div class="setting-help" data-i18n="hlp_vol_scale">0 = Silencio · 5 = Nivel estándar · 6–10 = Amplificación extra</div></div>
+            <div class="slider-wrap">
+              <input type="range" id="a_vnVol" min="0" max="10" step="1" oninput="setPc('voiceNoteVol', +this.value)">
+              <span class="slider-val" id="p_voiceNoteVolVal">5 / 10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTROLS (KEYBOARD & MOUSE) -->
+      <section class="page" id="page-controls">
+        <div class="hero">
+          <div>
+            <div class="hero-kicker" data-i18n="ctrl_kicker">TECLADO, RATÓN Y CALIDAD DE VIDA</div>
+            <h1 data-i18n="ctrl_page_title">Controles</h1>
+            <p class="hero-desc" data-i18n="ctrl_page_desc">La cámara y los iconos cambian automáticamente según uses Teclado+Ratón o DualSense. Haz clic en cualquier acción para reasignarla.</p>
+          </div>
+          <button class="btn" onclick="resetControlsDefaults()" data-i18n="btn_reset_ctrl">Restablecer Controles</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span data-i18n="ctrl_mouse_card">Ratón y General</span></div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_mouse_sens">Sensibilidad del Ratón (1–10)</div></div>
+            <div class="slider-wrap">
+              <input type="range" id="c_msens" min="1" max="10" step="1" oninput="setPc('mouseSens', +this.value)">
+              <span class="slider-val" id="c_msensVal">5 / 10</span>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_mouse_inv">Invertir Eje Y del Ratón</div></div>
+            <div class="seg">
+              <button id="c_minv0" onclick="setPc('mouseInvertY', false)">OFF</button>
+              <button id="c_minv1" onclick="setPc('mouseInvertY', true)">ON</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_skip_intro">Saltar Logos de Inicio</div><div class="setting-help" data-i18n="hlp_skip_intro">Avanza automáticamente las pantallas de Konami y Climax al iniciar</div></div>
+            <div class="seg">
+              <button id="c_skip0" onclick="setPc('skipIntro', false)">OFF</button>
+              <button id="c_skip1" onclick="setPc('skipIntro', true)">ON</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span data-i18n="ctrl_binds_card">Asignación de Teclas (Teclado y Ratón)</span></div>
+          <div class="card-sub" data-i18n="ctrl_binds_sub">Haz clic en un botón para capturar una nueva tecla o clic de ratón (Esc cancela).</div>
+          <div id="kbBindsGrid" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px 18px;"></div>
+        </div>
+      </section>
+
+      <!-- ACCESSIBILITY (DUALSENSE) -->
+      <section class="page" id="page-accessibility">
+        <div class="hero">
+          <div>
+            <div class="hero-kicker" data-i18n="acc_kicker">FUNCIONES DEL MANDO DUALSENSE</div>
+            <h1 data-i18n="acc_title">Accesibilidad</h1>
+            <p class="hero-desc" data-i18n="acc_desc">Configura la barra de luz dinámica del DualSense y las alertas de enemigos en el mundo congelado.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span data-i18n="acc_ds_title">DualSense (LED y Alertas)</span></div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_lightbar">Barra de Luz Dinámica DualSense</div><div class="setting-help" data-i18n="hlp_lightbar">Apagada sin linterna · Encendida con linterna · Verde al marcar en el celular</div></div>
+            <div class="seg">
+              <button id="a_lb0" onclick="setPc('dsLightbar', false)">OFF</button>
+              <button id="a_lb1" onclick="setPc('dsLightbar', true)">ON</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_enemy_static">Alarma de Enemigos en DualSense</div><div class="setting-help" data-i18n="hlp_enemy_static">Envía el sonido de alarma al avistar enemigos en el mundo congelado al altavoz del DualSense</div></div>
+            <div class="seg">
+              <button id="a_es0" onclick="setPc('enemyStaticDs', false)">OFF</button>
+              <button id="a_es1" onclick="setPc('enemyStaticDs', true)">ON</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BUILD & PIPELINE -->
+      <section class="page" id="page-build">
+        <div class="hero"><div><div class="hero-kicker" data-i18n="bld_kicker">EXTRACCIÓN, RECOMPILACIÓN Y COMPILACIÓN</div><h1 data-i18n="bld_title">Preparación de SLUS_218.99</h1></div></div>
+        <div class="card">
+          <div class="card-title"><span data-i18n="bld_card">Pipeline Automático de 4 Etapas</span></div>
+          <div class="card-sub" data-i18n="bld_sub">Verifica tu copia legal, extrae el disco si es ISO, ejecuta ps2_recomp si hace falta y prepara el ejecutable Vulkan optimizado.</div>
+
+          <div class="stages">
+            <div class="stage-box" id="st-verify"><div class="stage-num" data-i18n="st_1">Paso 1</div><div class="stage-name" data-i18n="st_verify">Verificación</div><div class="stage-state" id="st-verify-txt" data-i18n="st_wait">En espera</div></div>
+            <div class="stage-box" id="st-extract"><div class="stage-num" data-i18n="st_2">Paso 2</div><div class="stage-name" data-i18n="st_extract">Extracción ISO</div><div class="stage-state" id="st-extract-txt" data-i18n="st_wait">En espera</div></div>
+            <div class="stage-box" id="st-recomp"><div class="stage-num" data-i18n="st_3">Paso 3</div><div class="stage-name" data-i18n="st_recomp">Recompilación</div><div class="stage-state" id="st-recomp-txt" data-i18n="st_wait">En espera</div></div>
+            <div class="stage-box" id="st-build"><div class="stage-num" data-i18n="st_4">Paso 4</div><div class="stage-name" data-i18n="st_build">Compilación PC</div><div class="stage-state" id="st-build-txt" data-i18n="st_wait">En espera</div></div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; font-size:12px;">
+            <strong id="pipeStatus" data-i18n="pipe_ready">Listo para preparar.</strong>
+            <span id="pipeDetail" style="color:var(--ice)"></span>
+          </div>
+          <div class="prog-track"><div class="prog-fill" id="pipeBar"></div></div>
+
+          <div class="btn-row" style="margin-top:12px;">
+            <button class="btn" onclick="send({action:'pickIso'})" data-i18n="btn_change_iso">Cambiar ISO</button>
+            <button class="btn" onclick="send({action:'pickFolder'})" data-i18n="btn_change_folder">Cambiar Carpeta</button>
+            <button class="btn btn-primary" id="btnRunPrep" onclick="startPrepare(false)" data-i18n="btn_prepare_game">Preparar Juego</button>
+            <button class="btn" id="btnForceRecomp" onclick="startPrepare(true)" data-i18n="btn_force_recomp">Recompilar desde cero</button>
+            <button class="btn btn-danger" id="btnCancelPipe" style="display:none" onclick="send({action:'cancelPipeline'})" data-i18n="btn_cancel">Cancelar</button>
+          </div>
+
+          <div class="console-log" id="pipeLog" data-i18n="pipe_waiting">Esperando inicio de proceso...</div>
+        </div>
+      </section>
+
+      <!-- SAVES -->
+      <section class="page" id="page-saves">
+        <div class="hero">
+          <div><div class="hero-kicker" data-i18n="sav_kicker">GESTOR DE RANURAS (F5)</div><h1 data-i18n="sav_title">Estados Guardados</h1></div>
+          <button class="btn" onclick="send({action:'openFolder', which:'runtime'})" data-i18n="btn_open_saves">Abrir carpeta de guardados</button>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>#</th><th data-i18n="th_name">Nombre</th><th data-i18n="th_date">Fecha</th><th data-i18n="th_size">Tamaño</th><th data-i18n="th_actions">Acciones</th></tr></thead>
+            <tbody id="slotsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ADVANCED -->
+      <section class="page" id="page-advanced">
+        <div class="hero"><div><div class="hero-kicker" data-i18n="adv_kicker">HERRAMIENTAS Y ENTORNO</div><h1 data-i18n="adv_title">Avanzado</h1></div></div>
+        <div class="card">
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_anim_bg">Fondo Animado del Launcher</div><div class="setting-help" data-i18n="hlp_anim_bg">Nieve y niebla invernal en el menú</div></div>
+            <div class="seg">
+              <button id="a_bg0" onclick="setCfg('animatedBg', false)">OFF</button>
+              <button id="a_bg1" onclick="setCfg('animatedBg', true)">ON</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_console">Mostrar Consola al Jugar</div><div class="setting-help" data-i18n="hlp_console">Útil para diagnóstico avanzado; si está OFF se guarda en last_run.log</div></div>
+            <div class="seg">
+              <button id="a_con0" onclick="setCfg('showConsole', false)">OFF</button>
+              <button id="a_con1" onclick="setCfg('showConsole', true)">ON</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label" data-i18n="lbl_files">Acceso Directo y Archivos</div></div>
+            <div class="btn-row">
+              <button class="btn" onclick="send({action:'createShortcut'})" data-i18n="btn_shortcut">Crear acceso directo en Escritorio</button>
+              <button class="btn" onclick="send({action:'openFolder', which:'runtime'})" data-i18n="btn_rt_folder">Carpeta del Runtime</button>
+              <button class="btn" onclick="send({action:'openFile', which:'ini'})" data-i18n="btn_open_ini">Abrir pc_settings.ini</button>
+              <button class="btn" onclick="send({action:'openFile', which:'log'})" data-i18n="btn_open_log">Abrir last_run.log</button>
+              <button class="btn btn-danger" onclick="send({action:'resetSettings'})" data-i18n="btn_reset">Restablecer ajustes</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span data-i18n="legal_title">Aviso Legal (Bring Your Own Game)</span></div>
+          <div class="card-sub" style="margin-bottom:0" data-i18n="legal_body">
+            Este proyecto no distribuye ni incluye ROMs, ISOs, BIOS ni archivos originales de Konami / Climax Studios. Es obligatorio proporcionar tu propia copia legítima de Silent Hill: Shattered Memories (SLUS_218.99 · PS2 USA).
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-left">
+        <span id="footerStatus" data-i18n="status_ready">Listo</span>
+        <span class="dirty-badge" id="dirtyBadge" data-i18n="dirty_badge">Cambios sin guardar</span>
+      </div>
+      <div class="footer-actions">
+        <button class="btn" id="btnSave" onclick="saveAll()" data-i18n="btn_save">Guardar</button>
+        <button class="btn btn-primary play-cta" id="btnPlay" onclick="onPlayClick()">JUGAR</button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+const I18N = {
+  es: {
+    brand_sub: "Edición Nativa · SLUS_218.99",
+    nav_home: "Inicio", nav_setup: "Configuración", nav_graphics: "Gráficos", nav_audio: "Audio", nav_controls: "Controles", nav_accessibility: "Accesibilidad",
+    acc_kicker: "FUNCIONES DEL MANDO DUALSENSE", acc_title: "Accesibilidad",
+    acc_desc: "Configura la barra de luz dinámica del DualSense y las alertas de enemigos en el mundo congelado.",
+    acc_ds_title: "DualSense (LED y Alertas)",
+    nav_build: "Compilación", nav_saves: "Estados (F5)", nav_advanced: "Avanzado",
+    sb_byog: "Requiere copia propia", sb_nocopyright: "Sin archivos con copyright",
+    sb_toggle: "Ocultar / Mostrar menú lateral",
+    home_config: "Configuración del Juego",
+    play: "JUGAR", play_running: "EN EJECUCIÓN", play_processing: "PROCESANDO...", play_prepare: "PREPARAR Y JUGAR",
+    play_tip_ready: "Iniciar Silent Hill: Shattered Memories",
+    play_tip_locked: "Configura y prepara tu copia de SLUS_218.99 primero",
+    setup_kicker: "RECOMPILACIÓN ESTÁTICA NATIVA · VULKAN + AVX2",
+    setup_title: "Configuración del Juego",
+    setup_desc: "Selecciona tu copia legal de PlayStation 2 (SLUS_218.99) y ajusta rápidamente las opciones principales.",
+    pill_ok: "SLUS_218.99 VERIFICADO", pill_warn: "LISTO PARA PREPARAR", pill_err: "COPIA DEL JUEGO REQUERIDA",
+    gate_title: "1. Copia del Juego Obligatoria (SLUS_218.99)", gate_sha: "SHA-256 Verificado",
+    gate_sub: "Este launcher no incluye archivos del juego. Selecciona o arrastra aquí tu imagen .ISO/.BIN o tu carpeta extraída que contenga SLUS_218.99 (edición PS2 USA).",
+    gate_none: "Ninguna copia seleccionada todavía.",
+    gate_drop: "Arrastra aquí tu archivo .ISO o carpeta del juego...",
+    btn_pick_iso: "Seleccionar ISO (.iso / .bin)", btn_pick_folder: "Seleccionar Carpeta", btn_prepare_quick: "Preparar y Compilar",
+    quick_title: "2. Ajustes Rápidos", quick_sub: "Los cambios se sincronizan directamente con pc_settings.ini y el menú integrado del juego.",
+    lbl_internal_res: "Resolución Interna", hlp_internal_res: "Calidad de renderizado Vulkan", hlp_internal_res_3d: "Resolución de renderizado Vulkan 3D",
+    opt_native: "Nativa (PS2)", opt_auto_mon: "AUTO (Monitor)",
+    lbl_target_fps: "FPS Objetivo", hlp_target_fps_auto: "Vinculado automáticamente a los Hz del monitor",
+    lbl_display_mode: "Modo de Pantalla", hlp_display_mode: "Ventana o Pantalla Completa sin bordes (oculta el cursor)",
+    opt_windowed: "Ventana", opt_fullscreen: "Pantalla Completa", opt_fullscreen_short: "Completa",
+    hw_gpu: "GPU Vulkan", hw_cpu: "Procesador", hw_mon: "Monitor", hw_runner: "Ejecutable Nativo",
+    hw_runner_ok: "Vulkan Listo", hw_runner_pending: "Pendiente de compilar",
+    gfx_kicker: "VIDEO, RENDIMIENTO Y POSTPROCESADO", gfx_title: "Gráficos y Rendimiento",
+    gfx_card_disp: "Pantalla y Rendimiento", gfx_card_qual: "Calidad Visual y Mejoras",
+    lbl_win_res: "Resolución de Ventana", hlp_win_res: "Tamaño cuando juegas en modo ventana",
+    lbl_aspect: "Relación de Aspecto", opt_ar_wide: "16:9 Panorámico", opt_ar_classic: "4:3 Clásico", opt_ar_stretch: "Estirado",
+    lbl_engine_fps: "FPS Objetivo del Motor", hlp_engine_fps: "Soporte nativo hasta 240 FPS ",
+    lbl_hud: "HUD de Rendimiento (F3)", hlp_hud: "Muestra FPS reales, 1% Low, gráfica de frametime, GPU, CPU y RAM",
+    lbl_tex_filter: "Filtrado de Texturas", opt_tf_native: "PS2 Nativo", opt_tf_bilinear: "Bilineal", opt_tf_nearest: "Nearest (Nítido)",
+    lbl_aniso: "Filtrado Anisotrópico", lbl_cas: "Nitidez (CAS)",
+    lbl_static: "Filtro de Estática / Grano (0–10)", hlp_static: "Nivel 0 desactiva la estática por completo; nivel 10 es el efecto original de PS2",
+    lbl_fov: "FOV en Gameplay (Fuera del consultorio)", hlp_fov: "Amplía o reduce el campo de visión al explorar (-15° a +35°)",
+    hotkeys_title: "Atajos dentro del juego",
+    hotkeys_desc: "F3: Mostrar/Ocultar HUD · F4: Gráficos y Audio PC · F5: Gestor de 10 Estados · F7: Carga rápida · F11 / Alt+Enter: Pantalla completa",
+    aud_kicker: "ENRUTADO DE AUDIO Y ALTAVOZ DUALSENSE", aud_title: "Audio (PC)",
+    aud_desc: "Configura la salida y volumen de las llamadas, mensajes del celular y grabadoras. Si no tienes DualSense conectado, todo sonará automáticamente por tu dispositivo predeterminado de Windows.",
+    btn_refresh_dev: "Refrescar dispositivos",
+    aud_phone_title: "Llamadas, Mensajes y Teclado del Celular",
+    aud_phone_sub: "Incluye llamadas entrantes y salientes, audios reproducidos desde Mensajes y los tonos del teclado numérico (0–9, *, #).",
+    aud_vn_title: "Notas de Voz y Grabadoras del Escenario",
+    aud_vn_sub: "Control independiente para contestadoras, grabadoras y notas de voz encontradas durante la exploración.",
+    lbl_out_dev: "Dispositivo de Salida",
+    hlp_phone_dev: "Enruta las llamadas al altavoz del DualSense o a otro dispositivo",
+    hlp_vn_dev: "Enruta grabadoras y notas de voz al altavoz del DualSense o a otro dispositivo",
+    lbl_phone_vol: "Volumen de Llamadas (0–10)", lbl_vn_vol: "Volumen de Notas de Voz (0–10)",
+    hlp_vol_scale: "0 = Silencio · 5 = Nivel estándar · 6–10 = Amplificación extra",
+    opt_auto_audio: "AUTO (DualSense / Predeterminado de Windows)",
+    opt_main_audio: "Predeterminado de Windows (Mezclado)",
+    opt_disconnected: "(Desconectado)",
+    bld_kicker: "EXTRACCIÓN, RECOMPILACIÓN Y COMPILACIÓN", bld_title: "Preparación de SLUS_218.99",
+    bld_card: "Pipeline Automático de 4 Etapas",
+    bld_sub: "Verifica tu copia legal, extrae el disco si es ISO, ejecuta ps2_recomp si hace falta y prepara el ejecutable Vulkan optimizado.",
+    st_1: "Paso 1", st_2: "Paso 2", st_3: "Paso 3", st_4: "Paso 4",
+    st_verify: "Verificación", st_extract: "Extracción ISO", st_recomp: "Recompilación", st_build: "Compilación PC",
+    st_wait: "En espera", st_done: "Completado",
+    pipe_ready: "Listo para preparar.", pipe_waiting: "Esperando inicio de proceso...",
+    btn_change_iso: "Cambiar ISO", btn_change_folder: "Cambiar Carpeta", btn_prepare_game: "Preparar Juego",
+    btn_force_recomp: "Recompilar desde cero", btn_cancel: "Cancelar",
+    sav_kicker: "GESTOR DE RANURAS (F5)", sav_title: "Estados Guardados", btn_open_saves: "Abrir carpeta de guardados",
+    th_name: "Nombre", th_date: "Fecha", th_size: "Tamaño", th_actions: "Acciones",
+    slot_empty: "Vacío", btn_delete: "Borrar",
+    adv_kicker: "HERRAMIENTAS Y ENTORNO", adv_title: "Avanzado",
+    lbl_anim_bg: "Fondo Animado del Launcher", hlp_anim_bg: "Nieve y niebla invernal en el menú",
+    lbl_console: "Mostrar Consola al Jugar", hlp_console: "Útil para diagnóstico avanzado; si está OFF se guarda en last_run.log",
+    lbl_files: "Acceso Directo y Archivos",
+    btn_shortcut: "Crear acceso directo en Escritorio", btn_rt_folder: "Carpeta del Runtime",
+    btn_open_ini: "Abrir pc_settings.ini", btn_open_log: "Abrir last_run.log", btn_reset: "Restablecer ajustes",
+    legal_title: "Aviso Legal (Bring Your Own Game)",
+    legal_body: "Este proyecto no distribuye ni incluye ROMs, ISOs, BIOS ni archivos originales de Konami / Climax Studios. Es obligatorio proporcionar tu propia copia legítima de Silent Hill: Shattered Memories (SLUS_218.99 · PS2 USA).",
+    status_ready: "Listo", status_running: "Juego en ejecución...", dirty_badge: "Cambios sin guardar", btn_save: "Guardar",
+    toast_pick_first: "Primero selecciona tu ISO o carpeta con SLUS_218.99.",
+    toast_verify_first: "Debes seleccionar y verificar tu copia de SLUS_218.99 primero.",
+    toast_verified_ok: "SLUS_218.99 verificado correctamente.",
+    auto_mon_hz: "AUTO (Monitor: {hz} Hz)",
+    lbl_shadow_soft: "Suavizado de Sombras", hlp_shadow_soft: "Suaviza bordes de sombras proyectadas por la linterna",
+    opt_low: "Bajo", opt_high: "Alto",
+    lbl_bloom: "Bloom / Halo de Linterna (0–10)", hlp_bloom: "5 = Original · <5 suaviza reflejos · >5 intensifica el halo",
+    lbl_contrast: "Contraste", lbl_sat: "Saturación", lbl_temp: "Tono de Color (Frío / Cálido)",
+    aud_gen_title: "Audio General y DualSense", lbl_master_vol: "Volumen Maestro (0–10)",
+    lbl_mute_unfoc: "Silenciar al perder foco (Alt-Tab)", lbl_rumble: "Intensidad de Vibración (0–100%)",
+    lbl_lightbar: "Barra de Luz Dinámica DualSense", hlp_lightbar: "Cambia el color del LED según llamadas, enemigos y Mundo de Hielo",
+    lbl_enemy_static: "Estática de Enemigos en DualSense", hlp_enemy_static: "Envía el aviso de estática del celular al altavoz del DualSense",
+    ctrl_card_title: "Controles y Calidad de Vida",
+    lbl_mouse_look: "Cámara / Linterna con Ratón", hlp_mouse_look: "Mueve el ratón para apuntar la linterna y girar la cámara",
+    lbl_mouse_sens: "Sensibilidad del Ratón (1–10)", lbl_mouse_inv: "Invertir Eje Y del Ratón",
+    lbl_skip_intro: "Saltar Logos de Inicio", hlp_skip_intro: "Avanza automáticamente las pantallas de Konami y Climax al iniciar"
+  },
+  en: {
+    brand_sub: "Native Edition · SLUS_218.99",
+    nav_home: "Home", nav_setup: "Setup", nav_graphics: "Graphics", nav_audio: "Audio", nav_controls: "Controls", nav_accessibility: "Accessibility",
+    acc_kicker: "DUALSENSE CONTROLLER FEATURES", acc_title: "Accessibility",
+    acc_desc: "Configure the dynamic DualSense lightbar and frozen-world enemy alerts.",
+    acc_ds_title: "DualSense (LED & Alerts)",
+    nav_build: "Build", nav_saves: "Savestates (F5)", nav_advanced: "Advanced",
+    sb_byog: "Bring your own copy", sb_nocopyright: "No copyrighted files included",
+    sb_toggle: "Collapse / Expand sidebar",
+    home_config: "Game Setup",
+    play: "PLAY", play_running: "RUNNING", play_processing: "PROCESSING...", play_prepare: "PREPARE & PLAY",
+    play_tip_ready: "Launch Silent Hill: Shattered Memories",
+    play_tip_locked: "Select and prepare your SLUS_218.99 copy first",
+    setup_kicker: "NATIVE STATIC RECOMPILATION · VULKAN + AVX2",
+    setup_title: "Game Setup",
+    setup_desc: "Select your legal PlayStation 2 copy (SLUS_218.99) and configure quick settings.",
+    pill_ok: "SLUS_218.99 VERIFIED", pill_warn: "READY TO PREPARE", pill_err: "GAME COPY REQUIRED",
+    gate_title: "1. Required Game Copy (SLUS_218.99)", gate_sha: "SHA-256 Verified",
+    gate_sub: "This launcher does not include game files. Select or drop your .ISO/.BIN disc image or extracted folder containing SLUS_218.99 (PS2 USA).",
+    gate_none: "No game copy selected yet.",
+    gate_drop: "Drop your .ISO file or extracted game folder here...",
+    btn_pick_iso: "Select ISO (.iso / .bin)", btn_pick_folder: "Select Folder", btn_prepare_quick: "Prepare & Build",
+    quick_title: "2. Quick Settings", quick_sub: "Changes sync directly with pc_settings.ini and the in-game PC menu.",
+    lbl_internal_res: "Internal Resolution", hlp_internal_res: "Vulkan rendering quality", hlp_internal_res_3d: "Vulkan 3D rendering resolution",
+    opt_native: "Native (PS2)", opt_auto_mon: "AUTO (Monitor)",
+    lbl_target_fps: "Target FPS", hlp_target_fps_auto: "Automatically linked to your monitor refresh rate",
+    lbl_display_mode: "Display Mode", hlp_display_mode: "Windowed or Borderless Fullscreen (hides mouse cursor)",
+    opt_windowed: "Windowed", opt_fullscreen: "Fullscreen", opt_fullscreen_short: "Fullscreen",
+    hw_gpu: "Vulkan GPU", hw_cpu: "Processor", hw_mon: "Display", hw_runner: "Native Runtime",
+    hw_runner_ok: "Vulkan Ready", hw_runner_pending: "Pending build",
+    gfx_kicker: "VIDEO, PERFORMANCE & POST-PROCESSING", gfx_title: "Graphics & Performance",
+    gfx_card_disp: "Display & Performance", gfx_card_qual: "Visual Quality & Enhancements",
+    lbl_win_res: "Window Resolution", hlp_win_res: "Size when playing in windowed mode",
+    lbl_aspect: "Aspect Ratio", opt_ar_wide: "16:9 Widescreen", opt_ar_classic: "4:3 Classic", opt_ar_stretch: "Stretched",
+    lbl_engine_fps: "Engine Target FPS", hlp_engine_fps: "Native support up to 240 FPS ",
+    lbl_hud: "Performance HUD (F3)", hlp_hud: "Displays real game FPS, 1% Low, frametime graph, GPU, CPU and RAM",
+    lbl_tex_filter: "Texture Filtering", opt_tf_native: "PS2 Native", opt_tf_bilinear: "Bilinear", opt_tf_nearest: "Nearest (Sharp)",
+    lbl_aniso: "Anisotropic Filtering", lbl_cas: "Sharpness (CAS)",
+    lbl_static: "Static / Grain Filter (0–10)", hlp_static: "Level 0 disables static completely; level 10 matches original PS2",
+    lbl_fov: "Gameplay FOV (Outside clinic)", hlp_fov: "Adjusts field of view while exploring (-15° to +35°)",
+    hotkeys_title: "In-Game Shortcuts",
+    hotkeys_desc: "F3: Toggle HUD · F4: PC Graphics & Audio · F5: 10-Slot Savestates · F7: Quick Load · F11 / Alt+Enter: Fullscreen",
+    aud_kicker: "AUDIO ROUTING & DUALSENSE SPEAKER", aud_title: "Audio (PC)",
+    aud_desc: "Configure output device and volume for phone calls, Messages, and voice recorders. Without a DualSense connected, audio automatically uses your Windows default device.",
+    btn_refresh_dev: "Refresh devices",
+    aud_phone_title: "Phone Calls, Messages & Keypad",
+    aud_phone_sub: "Includes incoming/outgoing calls, voice messages played from Messages, and keypad dialing tones (0–9, *, #).",
+    aud_vn_title: "World Voice Notes & Recorders",
+    aud_vn_sub: "Independent routing for answering machines, tape recorders, and voice notes found while exploring.",
+    lbl_out_dev: "Output Device",
+    hlp_phone_dev: "Route phone audio to the DualSense speaker or another output",
+    hlp_vn_dev: "Route recorders and voice notes to the DualSense speaker or another output",
+    lbl_phone_vol: "Phone Call Volume (0–10)", lbl_vn_vol: "Voice Note Volume (0–10)",
+    hlp_vol_scale: "0 = Mute · 5 = Default · 6–10 = Extra boost",
+    opt_auto_audio: "AUTO (DualSense / Windows Default)",
+    opt_main_audio: "Windows Default (Mixed)",
+    opt_disconnected: "(Disconnected)",
+    bld_kicker: "EXTRACTION, RECOMPILATION & BUILD", bld_title: "SLUS_218.99 Setup Pipeline",
+    bld_card: "Automatic 4-Stage Pipeline",
+    bld_sub: "Verifies your legal copy, extracts ISO if needed, runs ps2_recomp if required, and prepares the optimized Vulkan build.",
+    st_1: "Step 1", st_2: "Step 2", st_3: "Step 3", st_4: "Step 4",
+    st_verify: "Verification", st_extract: "ISO Extraction", st_recomp: "Recompilation", st_build: "PC Build",
+    st_wait: "Waiting", st_done: "Completed",
+    pipe_ready: "Ready to prepare.", pipe_waiting: "Waiting for process to start...",
+    btn_change_iso: "Change ISO", btn_change_folder: "Change Folder", btn_prepare_game: "Prepare Game",
+    btn_force_recomp: "Rebuild from scratch", btn_cancel: "Cancel",
+    sav_kicker: "SAVESTATE MANAGER (F5)", sav_title: "Saved States", btn_open_saves: "Open saves folder",
+    th_name: "Name", th_date: "Date", th_size: "Size", th_actions: "Actions",
+    slot_empty: "Empty", btn_delete: "Delete",
+    adv_kicker: "TOOLS & ENVIRONMENT", adv_title: "Advanced",
+    lbl_anim_bg: "Animated Launcher Background", hlp_anim_bg: "Winter snow and mist effect",
+    lbl_console: "Show Console When Playing", hlp_console: "Useful for diagnostics; when OFF logs are saved to last_run.log",
+    lbl_files: "Shortcuts & Files",
+    btn_shortcut: "Create Desktop Shortcut", btn_rt_folder: "Runtime Folder",
+    btn_open_ini: "Open pc_settings.ini", btn_open_log: "Open last_run.log", btn_reset: "Reset Settings",
+    legal_title: "Legal Notice (Bring Your Own Game)",
+    legal_body: "This project does not distribute ROMs, ISOs, BIOS, or original Konami / Climax Studios assets. You must provide your own legitimate copy of Silent Hill: Shattered Memories (SLUS_218.99 · PS2 USA).",
+    status_ready: "Ready", status_running: "Game running...", dirty_badge: "Unsaved changes", btn_save: "Save",
+    toast_pick_first: "Select your SLUS_218.99 ISO or folder first.",
+    toast_verify_first: "You must select and verify your SLUS_218.99 copy first.",
+    toast_verified_ok: "SLUS_218.99 verified successfully.",
+    auto_mon_hz: "AUTO (Monitor: {hz} Hz)",
+    lbl_shadow_soft: "Shadow Softening", hlp_shadow_soft: "Softens harsh flashlight shadow edges",
+    opt_low: "Low", opt_high: "High",
+    lbl_bloom: "Flashlight Bloom / Halo (0–10)", hlp_bloom: "5 = Original · <5 softer highlights · >5 enhanced glow",
+    lbl_contrast: "Contrast", lbl_sat: "Saturation", lbl_temp: "Color Tone (Cool / Warm)",
+    aud_gen_title: "General Audio & DualSense", lbl_master_vol: "Master Volume (0–10)",
+    lbl_mute_unfoc: "Mute When Unfocused (Alt-Tab)", lbl_rumble: "Rumble / Haptics Strength (0–100%)",
+    lbl_lightbar: "Dynamic DualSense Lightbar", hlp_lightbar: "Changes controller LED color for calls, enemies, and Ice World",
+    lbl_enemy_static: "Enemy Static on DualSense", hlp_enemy_static: "Routes cell-phone enemy proximity static to DualSense speaker",
+    ctrl_card_title: "Controls & Quality of Life",
+    lbl_mouse_look: "Mouse Look (Camera / Flashlight)", hlp_mouse_look: "Use mouse movement to aim flashlight and rotate camera",
+    lbl_mouse_sens: "Mouse Sensitivity (1–10)", lbl_mouse_inv: "Invert Mouse Y-Axis",
+    lbl_skip_intro: "Skip Intro Logos", hlp_skip_intro: "Automatically skips Konami & Climax intro screens on boot"
+  },
+  pt: {
+    brand_sub: "Edição Nativa · SLUS_218.99",
+    nav_home: "Início", nav_setup: "Configuração", nav_graphics: "Gráficos", nav_audio: "Áudio", nav_controls: "Controles", nav_accessibility: "Acessibilidade",
+    acc_kicker: "RECURSOS DO CONTROLE DUALSENSE", acc_title: "Acessibilidade",
+    acc_desc: "Configure a barra de luz dinâmica do DualSense e os alertas de inimigos no mundo congelado.",
+    acc_ds_title: "DualSense (LED e Alertas)",
+    nav_build: "Compilação", nav_saves: "Estados (F5)", nav_advanced: "Avançado",
+    sb_byog: "Requer cópia própria", sb_nocopyright: "Sem arquivos protegidos",
+    sb_toggle: "Recolher / Expandir barra lateral",
+    home_config: "Configuração do Jogo",
+    play: "JOGAR", play_running: "EM EXECUÇÃO", play_processing: "PROCESSANDO...", play_prepare: "PREPARAR E JOGAR",
+    play_tip_ready: "Iniciar Silent Hill: Shattered Memories",
+    play_tip_locked: "Configure e prepare sua cópia de SLUS_218.99 primeiro",
+    setup_kicker: "RECOMPILAÇÃO ESTÁTICA NATIVA · VULKAN + AVX2",
+    setup_title: "Configuração do Jogo",
+    setup_desc: "Selecione sua cópia legal de PlayStation 2 (SLUS_218.99) e ajuste rapidamente as opções principais.",
+    pill_ok: "SLUS_218.99 VERIFICADO", pill_warn: "PRONTO PARA PREPARAR", pill_err: "CÓPIA DO JOGO NECESSÁRIA",
+    gate_title: "1. Cópia Obrigatória do Jogo (SLUS_218.99)", gate_sha: "SHA-256 Verificado",
+    gate_sub: "Este launcher não inclui arquivos do jogo. Selecione ou arraste sua imagem .ISO/.BIN ou pasta extraída com SLUS_218.99 (PS2 USA).",
+    gate_none: "Nenhuma cópia selecionada ainda.",
+    gate_drop: "Arraste aqui seu arquivo .ISO ou pasta do jogo...",
+    btn_pick_iso: "Selecionar ISO (.iso / .bin)", btn_pick_folder: "Selecionar Pasta", btn_prepare_quick: "Preparar e Compilar",
+    quick_title: "2. Ajustes Rápidos", quick_sub: "As alterações são sincronizadas com pc_settings.ini e o menu integrado do jogo.",
+    lbl_internal_res: "Resolução Interna", hlp_internal_res: "Qualidade de renderização Vulkan", hlp_internal_res_3d: "Resolução de renderização Vulkan 3D",
+    opt_native: "Nativa (PS2)", opt_auto_mon: "AUTO (Monitor)",
+    lbl_target_fps: "FPS Alvo", hlp_target_fps_auto: "Vinculado automaticamente aos Hz do monitor",
+    lbl_display_mode: "Modo de Tela", hlp_display_mode: "Janela ou Tela Cheia sem bordas (oculta o cursor)",
+    opt_windowed: "Janela", opt_fullscreen: "Tela Cheia", opt_fullscreen_short: "Tela Cheia",
+    hw_gpu: "GPU Vulkan", hw_cpu: "Processador", hw_mon: "Monitor", hw_runner: "Executável Nativo",
+    hw_runner_ok: "Vulkan Pronto", hw_runner_pending: "Aguardando compilação",
+    gfx_kicker: "VÍDEO, DESEMPENHO E PÓS-PROCESSAMENTO", gfx_title: "Gráficos e Desempenho",
+    gfx_card_disp: "Tela e Desempenho", gfx_card_qual: "Qualidade Visual e Melhorias",
+    lbl_win_res: "Resolução da Janela", hlp_win_res: "Tamanho ao jogar em modo janela",
+    lbl_aspect: "Proporção de Tela", opt_ar_wide: "16:9 Widescreen", opt_ar_classic: "4:3 Clássico", opt_ar_stretch: "Esticado",
+    lbl_engine_fps: "FPS Alvo do Motor", hlp_engine_fps: "Suporte nativo até 240 FPS ",
+    lbl_hud: "HUD de Desempenho (F3)", hlp_hud: "Mostra FPS reais, 1% Low, gráfico de frametime, GPU, CPU e RAM",
+    lbl_tex_filter: "Filtro de Texturas", opt_tf_native: "PS2 Nativo", opt_tf_bilinear: "Bilinear", opt_tf_nearest: "Nearest (Nítido)",
+    lbl_aniso: "Filtro Anisotrópico", lbl_cas: "Nitidez (CAS)",
+    lbl_static: "Filtro de Estática / Grão (0–10)", hlp_static: "Nível 0 desativa totalmente; nível 10 é o efeito original do PS2",
+    lbl_fov: "FOV em Gameplay (Fora do consultório)", hlp_fov: "Ajusta o campo de visão ao explorar (-15° a +35°)",
+    hotkeys_title: "Atalhos no Jogo",
+    hotkeys_desc: "F3: Mostrar/Ocultar HUD · F4: Gráficos e Áudio PC · F5: 10 Estados · F7: Carga rápida · F11 / Alt+Enter: Tela cheia",
+    aud_kicker: "ROTEAMENTO DE ÁUDIO E ALTO-FALANTE DUALSENSE", aud_title: "Áudio (PC)",
+    aud_desc: "Configure a saída e volume de chamadas, Mensagens e gravadores. Sem DualSense conectado, o áudio usa automaticamente o dispositivo padrão do Windows.",
+    btn_refresh_dev: "Atualizar dispositivos",
+    aud_phone_title: "Chamadas, Mensagens e Teclado do Celular",
+    aud_phone_sub: "Inclui chamadas recebidas/efetuadas, áudios de Mensagens e tons do teclado numérico (0–9, *, #).",
+    aud_vn_title: "Notas de Voz e Gravadores do Cenário",
+    aud_vn_sub: "Controle independente para secretárias eletrônicas, gravadores e notas de voz na exploração.",
+    lbl_out_dev: "Dispositivo de Saída",
+    hlp_phone_dev: "Envia chamadas para o alto-falante do DualSense ou outro dispositivo",
+    hlp_vn_dev: "Envia gravadores e notas de voz para o DualSense ou outro dispositivo",
+    lbl_phone_vol: "Volume das Chamadas (0–10)", lbl_vn_vol: "Volume das Notas de Voz (0–10)",
+    hlp_vol_scale: "0 = Mudo · 5 = Padrão · 6–10 = Amplificação extra",
+    opt_auto_audio: "AUTO (DualSense / Padrão do Windows)",
+    opt_main_audio: "Padrão do Windows (Mixado)",
+    opt_disconnected: "(Desconectado)",
+    bld_kicker: "EXTRAÇÃO, RECOMPILAÇÃO E COMPILAÇÃO", bld_title: "Preparação de SLUS_218.99",
+    bld_card: "Pipeline Automático de 4 Etapas",
+    bld_sub: "Verifica sua cópia legal, extrai a ISO se necessário, executa ps2_recomp e prepara o executável Vulkan.",
+    st_1: "Etapa 1", st_2: "Etapa 2", st_3: "Etapa 3", st_4: "Etapa 4",
+    st_verify: "Verificação", st_extract: "Extração ISO", st_recomp: "Recompilação", st_build: "Compilação PC",
+    st_wait: "Aguardando", st_done: "Concluído",
+    pipe_ready: "Pronto para preparar.", pipe_waiting: "Aguardando início do processo...",
+    btn_change_iso: "Trocar ISO", btn_change_folder: "Trocar Pasta", btn_prepare_game: "Preparar Jogo",
+    btn_force_recomp: "Recompilar do zero", btn_cancel: "Cancelar",
+    sav_kicker: "GERENCIADOR DE SLOTS (F5)", sav_title: "Estados Salvos", btn_open_saves: "Abrir pasta de saves",
+    th_name: "Nome", th_date: "Data", th_size: "Tamanho", th_actions: "Ações",
+    slot_empty: "Vazio", btn_delete: "Apagar",
+    adv_kicker: "FERRAMENTAS E AMBIENTE", adv_title: "Avançado",
+    lbl_anim_bg: "Fundo Animado do Launcher", hlp_anim_bg: "Efeito de neve e névoa invernal",
+    lbl_console: "Mostrar Console ao Jogar", hlp_console: "Útil para diagnóstico; se OFF salva em last_run.log",
+    lbl_files: "Atalho e Arquivos",
+    btn_shortcut: "Criar atalho na Área de Trabalho", btn_rt_folder: "Pasta do Runtime",
+    btn_open_ini: "Abrir pc_settings.ini", btn_open_log: "Abrir last_run.log", btn_reset: "Redefinir ajustes",
+    legal_title: "Aviso Legal (Bring Your Own Game)",
+    legal_body: "Este projeto não distribui ROMs, ISOs, BIOS nem arquivos originais da Konami / Climax Studios. É obrigatório fornecer sua própria cópia legítima de Silent Hill: Shattered Memories (SLUS_218.99 · PS2 USA).",
+    status_ready: "Pronto", status_running: "Jogo em execução...", dirty_badge: "Alterações não salvas", btn_save: "Salvar",
+    toast_pick_first: "Selecione sua ISO ou pasta com SLUS_218.99 primeiro.",
+    toast_verify_first: "Você precisa selecionar e verificar sua cópia de SLUS_218.99 primeiro.",
+    toast_verified_ok: "SLUS_218.99 verificado com sucesso.",
+    auto_mon_hz: "AUTO (Monitor: {hz} Hz)",
+    lbl_shadow_soft: "Suavização de Sombras", hlp_shadow_soft: "Suaviza bordas das sombras da lanterna",
+    opt_low: "Baixo", opt_high: "Alto",
+    lbl_bloom: "Bloom / Halo da Lanterna (0–10)", hlp_bloom: "5 = Original · <5 suaviza reflexos · >5 intensifica o halo",
+    lbl_contrast: "Contraste", lbl_sat: "Saturação", lbl_temp: "Tom de Cor (Frio / Quente)",
+    aud_gen_title: "Áudio Geral e DualSense", lbl_master_vol: "Volume Mestre (0–10)",
+    lbl_mute_unfoc: "Silenciar em segundo plano (Alt-Tab)", lbl_rumble: "Intensidade de Vibração (0–100%)",
+    lbl_lightbar: "Barra de Luz Dinâmica DualSense", hlp_lightbar: "Muda a cor do LED conforme chamadas, inimigos e Mundo de Gelo",
+    lbl_enemy_static: "Estática de Inimigos no DualSense", hlp_enemy_static: "Envia a estática de proximidade do celular ao DualSense",
+    ctrl_card_title: "Controles e Qualidade de Vida",
+    lbl_mouse_look: "Câmera / Lanterna com Mouse", hlp_mouse_look: "Mova o mouse para mirar a lanterna e girar a câmera",
+    lbl_mouse_sens: "Sensibilidade do Mouse (1–10)", lbl_mouse_inv: "Inverter Eixo Y do Mouse",
+    lbl_skip_intro: "Pular Logos Iniciais", hlp_skip_intro: "Avança automaticamente as telas da Konami e Climax ao abrir"
+  },
+  fr: {
+    brand_sub: "Édition Native · SLUS_218.99",
+    nav_home: "Accueil", nav_setup: "Configuration", nav_graphics: "Graphismes", nav_audio: "Audio", nav_controls: "Contrôles", nav_accessibility: "Accessibilité",
+    acc_kicker: "FONCTIONS DE LA MANETTE DUALSENSE", acc_title: "Accessibilité",
+    acc_desc: "Configurez la barre lumineuse dynamique DualSense et les alertes d'ennemis du monde gelé.",
+    acc_ds_title: "DualSense (LED et Alertes)",
+    nav_build: "Compilation", nav_saves: "États (F5)", nav_advanced: "Avancé",
+    sb_byog: "Copie personnelle requise", sb_nocopyright: "Aucun fichier protégé inclus",
+    sb_toggle: "Réduire / Afficher le menu latéral",
+    home_config: "Configuration du Jeu",
+    play: "JOUER", play_running: "EN COURS", play_processing: "TRAITEMENT...", play_prepare: "PRÉPARER ET JOUER",
+    play_tip_ready: "Lancer Silent Hill: Shattered Memories",
+    play_tip_locked: "Configurez et préparez d'abord votre copie SLUS_218.99",
+    setup_kicker: "RECOMPILATION STATIQUE NATIVE · VULKAN + AVX2",
+    setup_title: "Configuration du Jeu",
+    setup_desc: "Sélectionnez votre copie légale PlayStation 2 (SLUS_218.99) et ajustez les options principales.",
+    pill_ok: "SLUS_218.99 VÉRIFIÉ", pill_warn: "PRÊT À PRÉPARER", pill_err: "COPIE DU JEU REQUISE",
+    gate_title: "1. Copie du Jeu Obligatoire (SLUS_218.99)", gate_sha: "SHA-256 Vérifié",
+    gate_sub: "Ce lanceur n'inclut aucun fichier du jeu. Sélectionnez ou déposez votre image .ISO/.BIN ou dossier extrait contenant SLUS_218.99 (PS2 USA).",
+    gate_none: "Aucune copie sélectionnée.",
+    gate_drop: "Déposez ici votre fichier .ISO ou dossier du jeu...",
+    btn_pick_iso: "Choisir ISO (.iso / .bin)", btn_pick_folder: "Choisir un Dossier", btn_prepare_quick: "Préparer et Compiler",
+    quick_title: "2. Réglages Rapides", quick_sub: "Synchronisés directement avec pc_settings.ini et le menu PC en jeu.",
+    lbl_internal_res: "Résolution Interne", hlp_internal_res: "Qualité de rendu Vulkan", hlp_internal_res_3d: "Résolution de rendu Vulkan 3D",
+    opt_native: "Native (PS2)", opt_auto_mon: "AUTO (Écran)",
+    lbl_target_fps: "FPS Cible", hlp_target_fps_auto: "Lié automatiquement aux Hz de votre écran",
+    lbl_display_mode: "Mode d'Affichage", hlp_display_mode: "Fenêtré ou Plein écran sans bordure (masque le curseur)",
+    opt_windowed: "Fenêtré", opt_fullscreen: "Plein Écran", opt_fullscreen_short: "Plein Écran",
+    hw_gpu: "GPU Vulkan", hw_cpu: "Processeur", hw_mon: "Écran", hw_runner: "Exécutable Natif",
+    hw_runner_ok: "Vulkan Prêt", hw_runner_pending: "Compilation requise",
+    gfx_kicker: "VIDÉO, PERFORMANCES ET POST-TRAITEMENT", gfx_title: "Graphismes et Performances",
+    gfx_card_disp: "Affichage et Performances", gfx_card_qual: "Qualité Visuelle et Améliorations",
+    lbl_win_res: "Résolution de Fenêtre", hlp_win_res: "Taille en mode fenêtré",
+    lbl_aspect: "Format d'Image", opt_ar_wide: "16:9 Large", opt_ar_classic: "4:3 Classique", opt_ar_stretch: "Étiré",
+    lbl_engine_fps: "FPS Cible du Moteur", hlp_engine_fps: "Support natif jusqu'à 240 FPS ",
+    lbl_hud: "HUD Performances (F3)", hlp_hud: "Affiche les FPS réels, 1% Low, graphique frametime, GPU, CPU et RAM",
+    lbl_tex_filter: "Filtrage des Textures", opt_tf_native: "PS2 Natif", opt_tf_bilinear: "Bilinéaire", opt_tf_nearest: "Nearest (Net)",
+    lbl_aniso: "Filtrage Anisotrope", lbl_cas: "Netteté (CAS)",
+    lbl_static: "Filtre Statique / Grain (0–10)", hlp_static: "0 désactive l'effet ; 10 correspond à la PS2 d'origine",
+    lbl_fov: "FOV en Jeu (Hors cabinet)", hlp_fov: "Ajuste le champ de vision lors de l'exploration (-15° à +35°)",
+    hotkeys_title: "Raccourcis en Jeu",
+    hotkeys_desc: "F3 : HUD · F4 : Graphismes et Audio PC · F5 : 10 États · F7 : Chargement rapide · F11 / Alt+Entrée : Plein écran",
+    aud_kicker: "ROUTAGE AUDIO ET HAUT-PARLEUR DUALSENSE", aud_title: "Audio (PC)",
+    aud_desc: "Configurez la sortie et le volume des appels, Messages et enregistreurs. Sans DualSense connecté, l'audio utilise automatiquement le périphérique Windows par défaut.",
+    btn_refresh_dev: "Actualiser les périphériques",
+    aud_phone_title: "Appels, Messages et Clavier du Téléphone",
+    aud_phone_sub: "Inclut les appels entrants/sortants, les messages vocaux et les touches du clavier (0–9, *, #).",
+    aud_vn_title: "Notes Vocales et Enregistreurs",
+    aud_vn_sub: "Contrôle indépendant pour les répondeurs, magnétophones et notes vocales du monde.",
+    lbl_out_dev: "Périphérique de Sortie",
+    hlp_phone_dev: "Dirige les appels vers le haut-parleur DualSense ou un autre périphérique",
+    hlp_vn_dev: "Dirige les enregistreurs vers le DualSense ou un autre périphérique",
+    lbl_phone_vol: "Volume des Appels (0–10)", lbl_vn_vol: "Volume des Notes Vocales (0–10)",
+    hlp_vol_scale: "0 = Muet · 5 = Standard · 6–10 = Amplification",
+    opt_auto_audio: "AUTO (DualSense / Défaut Windows)",
+    opt_main_audio: "Défaut Windows (Mixé)",
+    opt_disconnected: "(Déconnecté)",
+    bld_kicker: "EXTRACTION, RECOMPILATION ET COMPILATION", bld_title: "Préparation de SLUS_218.99",
+    bld_card: "Pipeline Automatique en 4 Étapes",
+    bld_sub: "Vérifie votre copie légale, extrait l'ISO si nécessaire, lance ps2_recomp et prépare l'exécutable Vulkan.",
+    st_1: "Étape 1", st_2: "Étape 2", st_3: "Étape 3", st_4: "Étape 4",
+    st_verify: "Vérification", st_extract: "Extraction ISO", st_recomp: "Recompilation", st_build: "Compilation PC",
+    st_wait: "En attente", st_done: "Terminé",
+    pipe_ready: "Prêt à préparer.", pipe_waiting: "En attente du démarrage...",
+    btn_change_iso: "Changer ISO", btn_change_folder: "Changer Dossier", btn_prepare_game: "Préparer le Jeu",
+    btn_force_recomp: "Recompiler de zéro", btn_cancel: "Annuler",
+    sav_kicker: "GESTIONNAIRE D'ÉTATS (F5)", sav_title: "États Sauvegardés", btn_open_saves: "Ouvrir le dossier des sauvegardes",
+    th_name: "Nom", th_date: "Date", th_size: "Taille", th_actions: "Actions",
+    slot_empty: "Vide", btn_delete: "Supprimer",
+    adv_kicker: "OUTILS ET ENVIRONNEMENT", adv_title: "Avancé",
+    lbl_anim_bg: "Arrière-plan Animé", hlp_anim_bg: "Neige et brume hivernale dans le lanceur",
+    lbl_console: "Afficher la Console en Jeu", hlp_console: "Utile pour le diagnostic ; si OFF, journalisé dans last_run.log",
+    lbl_files: "Raccourci et Fichiers",
+    btn_shortcut: "Créer un raccourci Bureau", btn_rt_folder: "Dossier Runtime",
+    btn_open_ini: "Ouvrir pc_settings.ini", btn_open_log: "Ouvrir last_run.log", btn_reset: "Réinitialiser",
+    legal_title: "Avis Légal (Bring Your Own Game)",
+    legal_body: "Ce projet ne distribue ni ROMs, ni ISOs, ni BIOS ni fichiers originaux de Konami / Climax Studios. Vous devez fournir votre propre copie légitime de Silent Hill: Shattered Memories (SLUS_218.99 · PS2 USA).",
+    status_ready: "Prêt", status_running: "Jeu en cours...", dirty_badge: "Modifications non enregistrées", btn_save: "Enregistrer",
+    toast_pick_first: "Sélectionnez d'abord votre ISO ou dossier SLUS_218.99.",
+    toast_verify_first: "Vous devez d'abord sélectionner et vérifier votre copie SLUS_218.99.",
+    toast_verified_ok: "SLUS_218.99 vérifié avec succès.",
+    auto_mon_hz: "AUTO (Écran : {hz} Hz)",
+    lbl_shadow_soft: "Lissage des Ombres", hlp_shadow_soft: "Adoucit les bords des ombres de la lampe torche",
+    opt_low: "Bas", opt_high: "Élevé",
+    lbl_bloom: "Bloom / Halo Lampe Torche (0–10)", hlp_bloom: "5 = Original · <5 atténue · >5 intensifie le halo",
+    lbl_contrast: "Contraste", lbl_sat: "Saturation", lbl_temp: "Teinte (Froid / Chaud)",
+    aud_gen_title: "Audio Général et DualSense", lbl_master_vol: "Volume Principal (0–10)",
+    lbl_mute_unfoc: "Couper le son en arrière-plan (Alt-Tab)", lbl_rumble: "Intensité des Vibrations (0–100%)",
+    lbl_lightbar: "Barre Lumineuse DualSense Dynamique", hlp_lightbar: "Adapte la LED selon les appels, ennemis et Monde de Glace",
+    lbl_enemy_static: "Statique Ennemis sur DualSense", hlp_enemy_static: "Envoie la statique de proximité vers le haut-parleur DualSense",
+    ctrl_card_title: "Contrôles et Confort",
+    lbl_mouse_look: "Caméra / Lampe à la Souris", hlp_mouse_look: "Utilise la souris pour orienter la lampe et la caméra",
+    lbl_mouse_sens: "Sensibilité Souris (1–10)", lbl_mouse_inv: "Inverser l'Axe Y Souris",
+    lbl_skip_intro: "Passer les Logos d'Intro", hlp_skip_intro: "Passe automatiquement les écrans Konami et Climax"
+  },
+  de: {
+    brand_sub: "Native Edition · SLUS_218.99",
+    nav_home: "Start", nav_setup: "Einrichtung", nav_graphics: "Grafik", nav_audio: "Audio", nav_controls: "Steuerung", nav_accessibility: "Barrierefreiheit",
+    acc_kicker: "DUALSENSE-CONTROLLER-FUNKTIONEN", acc_title: "Barrierefreiheit",
+    acc_desc: "Konfiguriere die dynamische DualSense-Lichtleiste und Feindalarme in der Eiswelt.",
+    acc_ds_title: "DualSense (LED & Alarme)",
+    nav_build: "Kompilierung", nav_saves: "Spielstände (F5)", nav_advanced: "Erweitert",
+    sb_byog: "Eigene Kopie erforderlich", sb_nocopyright: "Keine geschützten Dateien",
+    sb_toggle: "Seitenleiste ein-/ausblenden",
+    home_config: "Spieleinrichtung",
+    play: "SPIELEN", play_running: "LÄUFT", play_processing: "VERARBEITE...", play_prepare: "VORBEREITEN & SPIELEN",
+    play_tip_ready: "Silent Hill: Shattered Memories starten",
+    play_tip_locked: "Zuerst SLUS_218.99 auswählen und vorbereiten",
+    setup_kicker: "NATIVE STATISCHE REKOMPILIERUNG · VULKAN + AVX2",
+    setup_title: "Spieleinrichtung",
+    setup_desc: "Wähle deine legale PlayStation-2-Kopie (SLUS_218.99) und passe die Grundeinstellungen an.",
+    pill_ok: "SLUS_218.99 VERIFIZIERT", pill_warn: "BEREIT ZUR VORBEREITUNG", pill_err: "SPIELKOPIE ERFORDERLICH",
+    gate_title: "1. Erforderliche Spielkopie (SLUS_218.99)", gate_sha: "SHA-256 Geprüft",
+    gate_sub: "Dieser Launcher enthält keine Spieldateien. Wähle deine .ISO/.BIN-Datei oder einen entpackten Ordner mit SLUS_218.99 (PS2 USA).",
+    gate_none: "Noch keine Spielkopie ausgewählt.",
+    gate_drop: ".ISO-Datei oder Spielordner hier ablegen...",
+    btn_pick_iso: "ISO auswählen (.iso / .bin)", btn_pick_folder: "Ordner auswählen", btn_prepare_quick: "Vorbereiten & Bauen",
+    quick_title: "2. Schnelleinstellungen", quick_sub: "Änderungen werden direkt mit pc_settings.ini und dem In-Game-Menü synchronisiert.",
+    lbl_internal_res: "Interne Auflösung", hlp_internal_res: "Vulkan-Renderqualität", hlp_internal_res_3d: "Vulkan-3D-Renderauflösung",
+    opt_native: "Nativ (PS2)", opt_auto_mon: "AUTO (Monitor)",
+    lbl_target_fps: "Ziel-FPS", hlp_target_fps_auto: "Automatisch an die Monitor-Hz gekoppelt",
+    lbl_display_mode: "Anzeigemodus", hlp_display_mode: "Fenster oder Randlos-Vollbild (blendet Cursor aus)",
+    opt_windowed: "Fenster", opt_fullscreen: "Vollbild", opt_fullscreen_short: "Vollbild",
+    hw_gpu: "Vulkan-GPU", hw_cpu: "Prozessor", hw_mon: "Monitor", hw_runner: "Native Runtime",
+    hw_runner_ok: "Vulkan Bereit", hw_runner_pending: "Build ausstehend",
+    gfx_kicker: "VIDEO, LEISTUNG & POST-PROCESSING", gfx_title: "Grafik & Leistung",
+    gfx_card_disp: "Anzeige & Leistung", gfx_card_qual: "Bildqualität & Verbesserungen",
+    lbl_win_res: "Fensterauflösung", hlp_win_res: "Größe im Fenstermodus",
+    lbl_aspect: "Seitenverhältnis", opt_ar_wide: "16:9 Breitbild", opt_ar_classic: "4:3 Klassisch", opt_ar_stretch: "Gestreckt",
+    lbl_engine_fps: "Engine Ziel-FPS", hlp_engine_fps: "Nativer Support bis 240 FPS ",
+    lbl_hud: "Leistungs-HUD (F3)", hlp_hud: "Zeigt echte Spiel-FPS, 1% Low, Frametime-Graph, GPU, CPU und RAM",
+    lbl_tex_filter: "Texturfilterung", opt_tf_native: "PS2 Nativ", opt_tf_bilinear: "Bilinear", opt_tf_nearest: "Nearest (Scharf)",
+    lbl_aniso: "Anisotrope Filterung", lbl_cas: "Schärfe (CAS)",
+    lbl_static: "Statik- / Kornfilter (0–10)", hlp_static: "0 deaktiviert Statik komplett; 10 entspricht PS2-Original",
+    lbl_fov: "Gameplay-FOV (Außerhalb Klinik)", hlp_fov: "Passt das Sichtfeld beim Erkunden an (-15° bis +35°)",
+    hotkeys_title: "Tastenkürzel im Spiel",
+    hotkeys_desc: "F3: HUD · F4: PC-Grafik & Audio · F5: 10 Spielstände · F7: Schnellladen · F11 / Alt+Enter: Vollbild",
+    aud_kicker: "AUDIO-ROUTING & DUALSENSE-LAUTSPRECHER", aud_title: "Audio (PC)",
+    aud_desc: "Konfiguriere Ausgabegerät und Lautstärke für Anrufe, Nachrichten und Aufnahmegeräte. Ohne DualSense wird automatisch das Windows-Standardgerät genutzt.",
+    btn_refresh_dev: "Geräte aktualisieren",
+    aud_phone_title: "Anrufe, Nachrichten & Tastenfeld",
+    aud_phone_sub: "Beinhaltet ein-/ausgehende Anrufe, Sprachnachrichten und Wähltöne (0–9, *, #).",
+    aud_vn_title: "Sprachnotizen & Rekorder in der Welt",
+    aud_vn_sub: "Unabhängige Steuerung für Anrufbeantworter, Tonbandgeräte und Sprachnotizen.",
+    lbl_out_dev: "Ausgabegerät",
+    hlp_phone_dev: "Leitet Anrufe an den DualSense-Lautsprecher oder ein anderes Gerät",
+    hlp_vn_dev: "Leitet Rekorder an den DualSense-Lautsprecher oder ein anderes Gerät",
+    lbl_phone_vol: "Anruflautstärke (0–10)", lbl_vn_vol: "Sprachnotiz-Lautstärke (0–10)",
+    hlp_vol_scale: "0 = Stumm · 5 = Standard · 6–10 = Verstärkung",
+    opt_auto_audio: "AUTO (DualSense / Windows-Standard)",
+    opt_main_audio: "Windows-Standard (Gemischt)",
+    opt_disconnected: "(Getrennt)",
+    bld_kicker: "EXTRAKTION, REKOMPILIERUNG & BUILD", bld_title: "SLUS_218.99 Vorbereitung",
+    bld_card: "Automatische 4-Stufen-Pipeline",
+    bld_sub: "Prüft deine legale Kopie, entpackt ISO bei Bedarf, führt ps2_recomp aus und erstellt die Vulkan-Version.",
+    st_1: "Schritt 1", st_2: "Schritt 2", st_3: "Schritt 3", st_4: "Schritt 4",
+    st_verify: "Prüfung", st_extract: "ISO-Extraktion", st_recomp: "Rekompilierung", st_build: "PC-Build",
+    st_wait: "Wartend", st_done: "Fertig",
+    pipe_ready: "Bereit zur Vorbereitung.", pipe_waiting: "Warte auf Prozessstart...",
+    btn_change_iso: "ISO ändern", btn_change_folder: "Ordner ändern", btn_prepare_game: "Spiel vorbereiten",
+    btn_force_recomp: "Neu kompilieren", btn_cancel: "Abbrechen",
+    sav_kicker: "SLOT-MANAGER (F5)", sav_title: "Gespeicherte Zustände", btn_open_saves: "Speicherordner öffnen",
+    th_name: "Name", th_date: "Datum", th_size: "Größe", th_actions: "Aktionen",
+    slot_empty: "Leer", btn_delete: "Löschen",
+    adv_kicker: "WERKZEUGE & UMGEBUNG", adv_title: "Erweitert",
+    lbl_anim_bg: "Animierter Hintergrund", hlp_anim_bg: "Winterschnee und Nebel im Launcher",
+    lbl_console: "Konsole beim Spielen anzeigen", hlp_console: "Hilfreich für Diagnose; bei OFF wird in last_run.log protokolliert",
+    lbl_files: "Verknüpfung & Dateien",
+    btn_shortcut: "Desktop-Verknüpfung erstellen", btn_rt_folder: "Runtime-Ordner",
+    btn_open_ini: "pc_settings.ini öffnen", btn_open_log: "last_run.log öffnen", btn_reset: "Zurücksetzen",
+    legal_title: "Rechtlicher Hinweis (Bring Your Own Game)",
+    legal_body: "Dieses Projekt enthält keine ROMs, ISOs, BIOS oder Originaldateien von Konami / Climax Studios. Du musst deine eigene legale Kopie von Silent Hill: Shattered Memories (SLUS_218.99 · PS2 USA) bereitstellen.",
+    status_ready: "Bereit", status_running: "Spiel läuft...", dirty_badge: "Ungespeicherte Änderungen", btn_save: "Speichern",
+    toast_pick_first: "Wähle zuerst deine SLUS_218.99 ISO oder deinen Ordner.",
+    toast_verify_first: "Bitte wähle und prüfe zuerst deine SLUS_218.99 Kopie.",
+    toast_verified_ok: "SLUS_218.99 erfolgreich verifiziert.",
+    auto_mon_hz: "AUTO (Monitor: {hz} Hz)",
+    lbl_shadow_soft: "Schattenglättung", hlp_shadow_soft: "Glättet harte Kanten von Taschenlampen-Schatten",
+    opt_low: "Niedrig", opt_high: "Hoch",
+    lbl_bloom: "Taschenlampen-Bloom (0–10)", hlp_bloom: "5 = Original · <5 weicher · >5 stärkerer Glanz",
+    lbl_contrast: "Kontrast", lbl_sat: "Sättigung", lbl_temp: "Farbton (Kühl / Warm)",
+    aud_gen_title: "Allgemeines Audio & DualSense", lbl_master_vol: "Gesamtlautstärke (0–10)",
+    lbl_mute_unfoc: "Stummschalten im Hintergrund (Alt-Tab)", lbl_rumble: "Vibrationsstärke (0–100%)",
+    lbl_lightbar: "Dynamische DualSense-Leuchtleiste", hlp_lightbar: "Ändert die LED-Farbe bei Anrufen, Gegnern und Eiswelt",
+    lbl_enemy_static: "Gegner-Statik auf DualSense", hlp_enemy_static: "Leitet Handy-Statik bei Gegnernähe an den DualSense",
+    ctrl_card_title: "Steuerung & Komfort",
+    lbl_mouse_look: "Maus-Kamera / Taschenlampe", hlp_mouse_look: "Bewege die Maus zum Zielen der Taschenlampe und Kamera",
+    lbl_mouse_sens: "Mausempfindlichkeit (1–10)", lbl_mouse_inv: "Maus Y-Achse invertieren",
+    lbl_skip_intro: "Intro-Logos überspringen", hlp_skip_intro: "Überspringt Konami- & Climax-Logos beim Start automatisch"
+  },
+  ja: {
+    brand_sub: "ネイティブ版 · SLUS_218.99",
+    nav_home: "ホーム", nav_setup: "セットアップ", nav_graphics: "グラフィック", nav_audio: "オーディオ", nav_controls: "操作設定", nav_accessibility: "アクセシビリティ",
+    acc_kicker: "DUALSENSE コントローラー機能", acc_title: "アクセシビリティ",
+    acc_desc: "DualSenseのライトバーと氷の世界の敵アラームを設定します。",
+    acc_ds_title: "DualSense (LED・アラーム)",
+    nav_build: "ビルド", nav_saves: "ステート (F5)", nav_advanced: "詳細設定",
+    sb_byog: "正規ソフトが必要", sb_nocopyright: "著作物ファイルは含みません",
+    sb_toggle: "サイドバーを折りたたむ / 展開",
+    home_config: "ゲーム設定",
+    play: "プレイ", play_running: "実行中", play_processing: "処理中...", play_prepare: "準備してプレイ",
+    play_tip_ready: "Silent Hill: Shattered Memories を起動",
+    play_tip_locked: "先に SLUS_218.99 のコピーを設定・準備してください",
+    setup_kicker: "ネイティブ静的リコンパイル · VULKAN + AVX2",
+    setup_title: "ゲーム設定",
+    setup_desc: "お持ちの PlayStation 2 正規ソフト (SLUS_218.99) を選択し、基本設定を行ってください。",
+    pill_ok: "SLUS_218.99 認証済み", pill_warn: "準備可能", pill_err: "ゲームデータが必要",
+    gate_title: "1. ゲームコピーの指定 (SLUS_218.99)", gate_sha: "SHA-256 検証済み",
+    gate_sub: "本ランチャーにはゲームファイルは含まれません。SLUS_218.99 (PS2 北米版) の .ISO/.BIN または展開済みフォルダを選択してください。",
+    gate_none: "まだ選択されていません。",
+    gate_drop: ".ISO ファイルまたは展開フォルダをここにドロップ...",
+    btn_pick_iso: "ISO を選択 (.iso / .bin)", btn_pick_folder: "フォルダを選択", btn_prepare_quick: "準備してビルド",
+    quick_title: "2. クイック設定", quick_sub: "変更は pc_settings.ini とゲーム内PCメニューに同期されます。",
+    lbl_internal_res: "内部解像度", hlp_internal_res: "Vulkan レンダリング品質", hlp_internal_res_3d: "Vulkan 3D レンダリング解像度",
+    opt_native: "ネイティブ (PS2)", opt_auto_mon: "AUTO (モニター)",
+    lbl_target_fps: "目標 FPS", hlp_target_fps_auto: "モニターのリフレッシュレートに自動連動",
+    lbl_display_mode: "表示モード", hlp_display_mode: "ウィンドウまたはボーダーレスフルスクリーン（カーソル非表示）",
+    opt_windowed: "ウィンドウ", opt_fullscreen: "フルスクリーン", opt_fullscreen_short: "フルスクリーン",
+    hw_gpu: "Vulkan GPU", hw_cpu: "CPU", hw_mon: "モニター", hw_runner: "ネイティブ実行ファイル",
+    hw_runner_ok: "Vulkan 準備完了", hw_runner_pending: "ビルド未完了",
+    gfx_kicker: "映像・パフォーマンス・ポストプロセス", gfx_title: "グラフィックとパフォーマンス",
+    gfx_card_disp: "表示とパフォーマンス", gfx_card_qual: "画質と拡張機能",
+    lbl_win_res: "ウィンドウ解像度", hlp_win_res: "ウィンドウモード時のサイズ",
+    lbl_aspect: "アスペクト比", opt_ar_wide: "16:9 ワイド", opt_ar_classic: "4:3 クラシック", opt_ar_stretch: "ストレッチ",
+    lbl_engine_fps: "エンジン目標 FPS", hlp_engine_fps: "リアルタイム Delta-Time で最大 240 FPSに対応",
+    lbl_hud: "パフォーマンス HUD (F3)", hlp_hud: "実際のゲーム FPS・1% Low・フレームタイムグラフ・GPU・CPU・RAM を表示",
+    lbl_tex_filter: "テクスチャフィルタ", opt_tf_native: "PS2 ネイティブ", opt_tf_bilinear: "バイリニア", opt_tf_nearest: "ニアレスト (シャープ)",
+    lbl_aniso: "異方性フィルタリング", lbl_cas: "シャープネス (CAS)",
+    lbl_static: "ノイズ / スタティックフィルタ (0–10)", hlp_static: "0 で完全オフ、10 で PS2 オリジナル相当",
+    lbl_fov: "ゲームプレイ FOV (診察室外)", hlp_fov: "探索時の視野角を調整 (-15° ～ +35°)",
+    hotkeys_title: "ゲーム内ショートカット",
+    hotkeys_desc: "F3: HUD 切替 · F4: PC グラフィック/オーディオ · F5: 10スロットステート · F7: クイックロード · F11 / Alt+Enter: フルスクリーン",
+    aud_kicker: "オーディオ出力と DUALSENSE スピーカー", aud_title: "オーディオ (PC)",
+    aud_desc: "通話・メッセージ・ボイスレコーダーの出力先と音量を設定します。DualSense 未接続時は Windows の既定デバイスから再生されます。",
+    btn_refresh_dev: "デバイスを更新",
+    aud_phone_title: "通話・メッセージ・ダイヤルキー",
+    aud_phone_sub: "着信・発信通話、メッセージ内音声、ダイヤル音 (0–9, *, #) をまとめて出力します。",
+    aud_vn_title: "フィールドのボイスメモ・留守電・レコーダー",
+    aud_vn_sub: "探索中に再生する留守電やテープレコーダー用の独立出力設定です。",
+    lbl_out_dev: "出力デバイス",
+    hlp_phone_dev: "通話音声を DualSense スピーカーまたは別デバイスへ出力",
+    hlp_vn_dev: "レコーダー音声を DualSense または別デバイスへ出力",
+    lbl_phone_vol: "通話音量 (0–10)", lbl_vn_vol: "ボイスメモ音量 (0–10)",
+    hlp_vol_scale: "0 = ミュート · 5 = 標準 · 6–10 = ブースト",
+    opt_auto_audio: "AUTO (DualSense / Windows 既定)",
+    opt_main_audio: "Windows 既定 (ミックス)",
+    opt_disconnected: "(未接続)",
+    bld_kicker: "展開・リコンパイル・ビルド", bld_title: "SLUS_218.99 準備パイプライン",
+    bld_card: "4段階自動パイプライン",
+    bld_sub: "正規コピーを検証し、必要に応じて ISO 展開と ps2_recomp を実行して Vulkan ビルドを準備します。",
+    st_1: "ステップ 1", st_2: "ステップ 2", st_3: "ステップ 3", st_4: "ステップ 4",
+    st_verify: "検証", st_extract: "ISO 展開", st_recomp: "リコンパイル", st_build: "PC ビルド",
+    st_wait: "待機中", st_done: "完了",
+    pipe_ready: "準備完了。", pipe_waiting: "処理開始を待機しています...",
+    btn_change_iso: "ISO を変更", btn_change_folder: "フォルダを変更", btn_prepare_game: "ゲームを準備",
+    btn_force_recomp: "最初から再ビルド", btn_cancel: "キャンセル",
+    sav_kicker: "スロット管理 (F5)", sav_title: "セーブステート", btn_open_saves: "保存フォルダを開く",
+    th_name: "名前", th_date: "日時", th_size: "サイズ", th_actions: "操作",
+    slot_empty: "空き", btn_delete: "削除",
+    adv_kicker: "ツールと環境", adv_title: "詳細設定",
+    lbl_anim_bg: "ランチャー背景アニメーション", hlp_anim_bg: "雪と霧のエフェクトを表示",
+    lbl_console: "プレイ中にコンソールを表示", hlp_console: "診断用（OFF 時は last_run.log に記録）",
+    lbl_files: "ショートカットとファイル",
+    btn_shortcut: "デスクトップにショートカットを作成", btn_rt_folder: "ランタイムフォルダ",
+    btn_open_ini: "pc_settings.ini を開く", btn_open_log: "last_run.log を開く", btn_reset: "設定を初期化",
+    legal_title: "法的通知 (Bring Your Own Game)",
+    legal_body: "本プロジェクトは ROM・ISO・BIOS および Konami / Climax Studios の著作物ファイルを一切配布しません。ご自身の正規 Silent Hill: Shattered Memories (SLUS_218.99 · PS2 北米版) をご用意ください。",
+    status_ready: "準備完了", status_running: "ゲーム実行中...", dirty_badge: "未保存の変更があります", btn_save: "保存",
+    toast_pick_first: "先に SLUS_218.99 の ISO またはフォルダを選択してください。",
+    toast_verify_first: "先に SLUS_218.99 のコピーを選択・検証してください。",
+    toast_verified_ok: "SLUS_218.99 の検証に成功しました。",
+    auto_mon_hz: "AUTO (モニター: {hz} Hz)",
+    lbl_shadow_soft: "シャドウソフトニング", hlp_shadow_soft: "懐中電灯の影の輪郭を滑らかにします",
+    opt_low: "低", opt_high: "高",
+    lbl_bloom: "懐中電灯ブルーム (0–10)", hlp_bloom: "5 = 標準 · 5未満で控えめ · 5超で発光強調",
+    lbl_contrast: "コントラスト", lbl_sat: "彩度", lbl_temp: "色温度 (寒色 / 暖色)",
+    aud_gen_title: "一般オーディオと DualSense", lbl_master_vol: "マスター音量 (0–10)",
+    lbl_mute_unfoc: "非アクティブ時にミュート (Alt-Tab)", lbl_rumble: "振動の強さ (0–100%)",
+    lbl_lightbar: "DualSense ダイナミックライトバー", hlp_lightbar: "着信・敵接近・氷の世界に応じて LED 色を変更",
+    lbl_enemy_static: "敵接近ノイズを DualSense へ出力", hlp_enemy_static: "携帯の敵接近ノイズを DualSense スピーカーへ出力",
+    ctrl_card_title: "操作と快適機能",
+    lbl_mouse_look: "マウスカメラ / 懐中電灯操作", hlp_mouse_look: "マウス移動で懐中電灯とカメラを操作します",
+    lbl_mouse_sens: "マウス感度 (1–10)", lbl_mouse_inv: "マウス Y軸反転",
+    lbl_skip_intro: "イントロロゴをスキップ", hlp_skip_intro: "起動時の Konami / Climax ロゴを自動でスキップします"
+  }
+};
+
+let currentLang = localStorage.getItem('shsm_lang') || 'es';
+if (!I18N[currentLang]) currentLang = 'es';
+
+function t(key) {
+  return (I18N[currentLang] && I18N[currentLang][key]) || I18N.es[key] || key;
+}
+
+function applyTranslations() {
+  document.documentElement.lang = currentLang;
+  document.getElementById('langSelect').value = currentLang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    el.textContent = t(k);
+  });
+  document.getElementById('btnToggleSidebar').title = t('sb_toggle');
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    const lbl = btn.querySelector('.nav-label');
+    if (lbl) btn.title = lbl.textContent;
+  });
+  if (appState) {
+    const monHz = appState.hw.monitorHz || 60;
+    document.querySelectorAll('.opt-auto-fps').forEach(o => {
+      o.textContent = t('auto_mon_hz').replace('{hz}', monHz);
+    });
+    document.getElementById('hwRunner').textContent = appState.runnerExists ? t('hw_runner_ok') : t('hw_runner_pending');
+    document.getElementById('footerStatus').textContent = appState.gameRunning ? t('status_running') : t('status_ready');
+    renderControls();
+    renderSlots(appState.slots);
+    updateGateAndPlay();
+  } else {
+    document.getElementById('btnHomePlayText').textContent = t('play');
+    document.getElementById('btnPlay').textContent = t('play');
+  }
+}
+
+function setLang(lang) {
+  if (!I18N[lang]) return;
+  currentLang = lang;
+  try { localStorage.setItem('shsm_lang', lang); } catch (e) {}
+  if (draftPc) draftPc.gameLang = lang;
+  send({ action: 'setLanguage', lang });
+  const KB_DEFAULTS = {
+  kbMoveUp: 87, kbMoveDown: 83, kbMoveLeft: 65, kbMoveRight: 68,
+  kbSprint: 340, kbSlowWalk: 341, kbInteract: 69, kbInteractAlt: 257, kbInteractAlt2: 32,
+  kbFlashlight: 81, kbLookBehind: 67, kbPhone: 258, kbZoom: -2,
+  kbPhoneUp: 265, kbPhoneDown: 264, kbPhoneLeft: 263, kbPhoneRight: 262,
+  kbPause: 256, kbCancel: 259
+};
+const KB_ITEMS = [
+  ['kbMoveUp', 'Avanzar', 'Move Forward'],
+  ['kbMoveDown', 'Retroceder', 'Move Back'],
+  ['kbMoveLeft', 'Izquierda', 'Move Left'],
+  ['kbMoveRight', 'Derecha', 'Move Right'],
+  ['kbSprint', 'Correr / Sprint', 'Run / Sprint'],
+  ['kbSlowWalk', 'Caminar Lento', 'Slow Walk'],
+  ['kbInteract', 'Interactuar / Puerta', 'Interact / Door'],
+  ['kbInteractAlt', 'Interactuar (Alt)', 'Interact (Alt)'],
+  ['kbInteractAlt2', 'Interactuar (Alt 2)', 'Interact (Alt 2)'],
+  ['kbFlashlight', 'Linterna', 'Flashlight'],
+  ['kbLookBehind', 'Mirar Atrás', 'Look Behind'],
+  ['kbPhone', 'Celular', 'Cell Phone'],
+  ['kbZoom', 'Zoom (Mantener)', 'Zoom (Hold)'],
+  ['kbPhoneUp', 'Celular Arriba', 'Phone Up'],
+  ['kbPhoneDown', 'Celular Abajo', 'Phone Down'],
+  ['kbPhoneLeft', 'Celular Izq.', 'Phone Left'],
+  ['kbPhoneRight', 'Celular Der.', 'Phone Right'],
+  ['kbPause', 'Menú Pausa', 'Pause Menu'],
+  ['kbCancel', 'Cancelar / Atrás', 'Cancel / Back']
+];
+let activeRebindKey = null;
+
+function formatGlfwCode(code) {
+  if (code === -1) return 'MOUSE L';
+  if (code === -2) return 'MOUSE R';
+  if (code === -3) return 'MOUSE M';
+  if (code === -4) return 'MOUSE 4';
+  if (code === -5) return 'MOUSE 5';
+  const map = {
+    32:'SPACE', 256:'ESC', 257:'ENTER', 258:'TAB', 259:'BACKSP', 260:'INS', 261:'DEL',
+    262:'RIGHT', 263:'LEFT', 264:'DOWN', 265:'UP', 266:'PGUP', 267:'PGDN', 268:'HOME', 269:'END',
+    335:'NUM ENT', 340:'L-SHIFT', 341:'L-CTRL', 342:'L-ALT', 344:'R-SHIFT', 345:'R-CTRL', 346:'R-ALT'
+  };
+  if (map[code]) return map[code];
+  if (code >= 65 && code <= 90) return String.fromCharCode(code);
+  if (code >= 48 && code <= 57) return String.fromCharCode(code);
+  if (code >= 290 && code <= 301) return 'F' + (code - 289);
+  return 'KEY ' + code;
+}
+
+function eventToGlfwKey(ev) {
+  const c = ev.code || '';
+  if (c.startsWith('Key') && c.length === 4) return c.charCodeAt(3);
+  if (c.startsWith('Digit') && c.length === 6) return c.charCodeAt(5);
+  const map = {
+    Space:32, Escape:256, Enter:257, NumpadEnter:335, Tab:258, Backspace:259,
+    Insert:260, Delete:261, ArrowRight:262, ArrowLeft:263, ArrowDown:264, ArrowUp:265,
+    PageUp:266, PageDown:267, Home:268, End:269,
+    ShiftLeft:340, ControlLeft:341, AltLeft:342, ShiftRight:344, ControlRight:345, AltRight:346
+  };
+  if (map[c]) return map[c];
+  if (c.startsWith('F')) {
+    const n = parseInt(c.slice(1), 10);
+    if (n >= 1 && n <= 12) return 289 + n;
+  }
+  return 0;
+}
+
+function renderKbBinds() {
+  const grid = document.getElementById('kbBindsGrid');
+  if (!grid || !draftPc) return;
+  const isEs = (currentLang === 'es');
+  grid.innerHTML = '';
+  for (const [k, lblEs, lblEn] of KB_ITEMS) {
+    const row = document.createElement('div');
+    row.className = 'setting-row';
+    row.style.padding = '8px 10px';
+    row.style.borderRadius = '8px';
+    row.style.background = 'rgba(10,16,26,0.45)';
+    const val = (typeof draftPc[k] === 'number') ? draftPc[k] : KB_DEFAULTS[k];
+    const listening = (activeRebindKey === k);
+    const btn = document.createElement('button');
+    btn.className = listening ? 'btn btn-primary' : 'btn';
+    btn.style.minWidth = '112px';
+    btn.style.padding = '5px 10px';
+    btn.style.fontSize = '12px';
+    btn.textContent = listening ? (isEs ? 'Pulsa tecla...' : 'Press key...') : formatGlfwCode(val);
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      activeRebindKey = (activeRebindKey === k) ? null : k;
+      renderKbBinds();
+    };
+    const lbl = document.createElement('div');
+    lbl.className = 'setting-label';
+    lbl.style.fontSize = '12.5px';
+    lbl.textContent = isEs ? lblEs : lblEn;
+    row.appendChild(lbl);
+    row.appendChild(btn);
+    grid.appendChild(row);
+  }
+}
+
+function resetControlsDefaults() {
+  if (!draftPc) return;
+  draftPc.mouseSens = 5;
+  draftPc.mouseInvertY = false;
+  draftPc.skipIntro = false;
+  Object.assign(draftPc, KB_DEFAULTS);
+  activeRebindKey = null;
+  setDirty(true);
+  renderControls();
+}
+
+window.addEventListener('keydown', (e) => {
+  if (!activeRebindKey || !draftPc) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (e.code === 'Escape') {
+    activeRebindKey = null;
+    renderKbBinds();
+    return;
+  }
+  const code = eventToGlfwKey(e);
+  if (code > 0) {
+    draftPc[activeRebindKey] = code;
+    activeRebindKey = null;
+    setDirty(true);
+    renderKbBinds();
+  }
+}, true);
+
+window.addEventListener('mousedown', (e) => {
+  if (!activeRebindKey || !draftPc) return;
+  if (e.target && e.target.closest && e.target.closest('#kbBindsGrid button')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const map = {0: -1, 2: -2, 1: -3, 3: -4, 4: -5};
+  if (map[e.button]) {
+    draftPc[activeRebindKey] = map[e.button];
+    activeRebindKey = null;
+    setDirty(true);
+    renderKbBinds();
+  }
+}, true);
+
+applyTranslations();
+}
+
+const post = (obj) => window.chrome && window.chrome.webview ? window.chrome.webview.postMessage(obj) : null;
+const send = (obj) => post(obj);
+
+let appState = null;
+let draftPc = null;
+let draftCfg = null;
+let selectedSourcePath = "";
+let lastVerify = null;
+let dirty = false;
+
+function toggleSidebar() {
+  document.body.classList.toggle('sidebar-collapsed');
+}
+
+function navigateTo(pageId) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === pageId));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + pageId));
+  document.body.classList.toggle('on-home', pageId === 'home');
+}
+
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => navigateTo(btn.dataset.page));
+});
+
+function showToast(text, ok = true) {
+  const el = document.getElementById('toast');
+  el.textContent = text;
+  el.style.borderColor = ok ? 'rgba(66,227,149,0.55)' : 'rgba(255,92,108,0.55)';
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function setDirty(v) {
+  dirty = v;
+  document.getElementById('dirtyBadge').classList.toggle('show', v);
+}
+
+function setPc(k, v) {
+  if (!draftPc) return;
+  draftPc[k] = v;
+  if (k === 'targetFps') {
+    const monHz = (appState && appState.hw && appState.hw.monitorHz) ? appState.hw.monitorHz : 60;
+    if (v > monHz) draftPc.vsync = false;
+  }
+  setDirty(true);
+  renderControls();
+}
+
+function setCfg(k, v) {
+  if (!draftCfg) return;
+  draftCfg[k] = v;
+  setDirty(true);
+  renderControls();
+}
+
+function saveAll() {
+  if (!draftPc || !draftCfg) return;
+  send({ action: 'saveSettings', ...draftPc, animatedBg: draftCfg.animatedBg, showConsole: draftCfg.showConsole });
+  setDirty(false);
+}
+
+function startPrepare(forceRebuild) {
+  const path = selectedSourcePath || (draftCfg && draftCfg.gameSourcePath) || "";
+  if (!path) {
+    showToast(t('toast_pick_first'), false);
+    navigateTo('setup');
+    return;
+  }
+  document.getElementById('pipeLog').textContent = '';
+  navigateTo('build');
+  send({ action: 'prepareGame', path, forceRebuild });
+}
+
+function onPlayClick() {
+  if (!appState) return;
+  if (appState.gameRunning) return;
+  if (appState.gameDataReady && appState.runnerExists) {
+    if (dirty) saveAll();
+    send({ action: 'launchGame' });
+  } else if (selectedSourcePath && lastVerify && lastVerify.ok) {
+    startPrepare(false);
+  } else {
+    showToast(t('toast_verify_first'), false);
+    navigateTo('setup');
+  }
+}
+
+function onHomePlayClick() {
+  if (!appState) return;
+  if (appState.gameRunning || appState.pipelineRunning) return;
+  const verifiedReady = !!(appState && appState.gameDataReady && appState.runnerExists);
+  if (verifiedReady) {
+    onPlayClick();
+  }
+}
+
+function renderChecks(vr) {
+  const grid = document.getElementById('checksGrid');
+  grid.innerHTML = '';
+  if (!vr || !vr.checks || vr.checks.length === 0) return;
+  for (const c of vr.checks) {
+    const div = document.createElement('div');
+    div.className = 'check-item';
+    div.innerHTML = `<span class="check-badge ${c.ok ? 'ok' : 'bad'}">${c.ok ? '✓' : '✕'}</span>
+      <div><div class="check-name">${esc(c.name)}</div><div class="check-detail">${esc(c.detail)}</div></div>`;
+    grid.appendChild(div);
+  }
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderControls() {
+  if (!draftPc || !draftCfg) return;
+  document.getElementById('q_internalResIdx').value = draftPc.internalResIdx;
+  document.getElementById('q_targetFps').value = draftPc.targetFps;
+  document.getElementById('q_win').classList.toggle('active', !draftPc.fullscreen);
+  document.getElementById('q_fs').classList.toggle('active', !!draftPc.fullscreen);
+  document.getElementById('q_voff').classList.toggle('active', !draftPc.vsync);
+  document.getElementById('q_von').classList.toggle('active', !!draftPc.vsync);
+
+  document.getElementById('g_win').classList.toggle('active', !draftPc.fullscreen);
+  document.getElementById('g_fs').classList.toggle('active', !!draftPc.fullscreen);
+  document.getElementById('g_windowResIdx').value = draftPc.windowResIdx;
+  document.getElementById('g_internalResIdx').value = draftPc.internalResIdx;
+  document.getElementById('g_aspectMode').value = draftPc.aspectMode;
+  document.getElementById('g_texFilterMode').value = draftPc.texFilterMode;
+  document.getElementById('g_anisoLevel').value = draftPc.anisoLevel;
+  document.getElementById('g_fxaa0').classList.toggle('active', !draftPc.fxaa);
+  document.getElementById('g_fxaa1').classList.toggle('active', !!draftPc.fxaa);
+  document.getElementById('g_cas').value = draftPc.casSharpness;
+  document.getElementById('g_casVal').textContent = Math.round(draftPc.casSharpness * 100) + '%';
+  document.getElementById('g_gamma').value = draftPc.gamma;
+  document.getElementById('g_gammaVal').textContent = Number(draftPc.gamma).toFixed(2);
+  document.getElementById('g_shadowSoft').value = draftPc.shadowSoftness || 0;
+  const con = (typeof draftPc.contrast === 'number') ? draftPc.contrast : 1.0;
+  document.getElementById('g_contrast').value = con;
+  document.getElementById('g_contrastVal').textContent = Number(con).toFixed(2);
+  const sat = (typeof draftPc.saturation === 'number') ? draftPc.saturation : 1.0;
+  document.getElementById('g_sat').value = sat;
+  document.getElementById('g_satVal').textContent = Math.round(sat * 100) + '%';
+  const ct = (typeof draftPc.colorTemp === 'number') ? draftPc.colorTemp : 0.0;
+  document.getElementById('g_temp').value = ct;
+  document.getElementById('g_tempVal').textContent = (ct > 0.05 ? '+' : '') + Math.round(ct * 10);
+
+  const mv = (typeof draftPc.masterVolume === 'number') ? draftPc.masterVolume : 10;
+  document.getElementById('a_masterVol').value = mv;
+  document.getElementById('a_masterVolVal').textContent = (mv * 10) + '%';
+  document.getElementById('a_lb0').classList.toggle('active', draftPc.dsLightbar === false);
+  document.getElementById('a_lb1').classList.toggle('active', draftPc.dsLightbar !== false);
+  document.getElementById('a_es0').classList.toggle('active', draftPc.enemyStaticDs === false);
+  document.getElementById('a_es1').classList.toggle('active', draftPc.enemyStaticDs !== false);
+
+  const ms = (typeof draftPc.mouseSens === 'number') ? draftPc.mouseSens : 5;
+  document.getElementById('c_msens').value = ms;
+  document.getElementById('c_msensVal').textContent = ms + ' / 10';
+  document.getElementById('c_minv0').classList.toggle('active', !draftPc.mouseInvertY);
+  document.getElementById('c_minv1').classList.toggle('active', !!draftPc.mouseInvertY);
+  document.getElementById('c_skip0').classList.toggle('active', !draftPc.skipIntro);
+  document.getElementById('c_skip1').classList.toggle('active', !!draftPc.skipIntro);
+  renderKbBinds();
+
+  document.getElementById('p_targetFps').value = draftPc.targetFps;
+  document.getElementById('p_voff').classList.toggle('active', !draftPc.vsync);
+  document.getElementById('p_von').classList.toggle('active', !!draftPc.vsync);
+  document.getElementById('p_hud0').classList.toggle('active', !draftPc.showPerfHud);
+  document.getElementById('p_hud1').classList.toggle('active', !!draftPc.showPerfHud);
+
+  const stv = Number(draftPc.staticFilter || 0);
+  document.getElementById('p_static').value = stv;
+  document.getElementById('p_staticVal').textContent = stv === 0 ? 'OFF (0)' : (stv + ' / 10');
+
+  document.getElementById('p_fov').value = draftPc.gameplayFovOffset;
+  const fv = draftPc.gameplayFovOffset;
+  document.getElementById('p_fovVal').textContent = (fv > 0 ? '+' : '') + fv + '°';
+
+  const fillDeviceSelect = (elId, curDev) => {
+    const devSel = document.getElementById(elId);
+    if (!devSel) return;
+    const devices = (appState && Array.isArray(appState.audioDevices)) ? appState.audioDevices : [];
+    devSel.innerHTML = '';
+    const addOpt = (val, text) => {
+      const o = document.createElement('option');
+      o.value = val;
+      o.textContent = text;
+      devSel.appendChild(o);
+    };
+    const dsConn = !!(appState && appState.dualSenseConnected);
+    const defWinDev = (appState && appState.defaultAudioDevice) ? appState.defaultAudioDevice : t('opt_main_audio');
+    addOpt('', dsConn ? 'AUTO (DualSense)' : ('AUTO (' + defWinDev + ')'));
+    addOpt('MAIN', t('opt_main_audio'));
+    for (const d of devices) {
+      if (d && d !== 'MAIN' && d !== 'AUTO') addOpt(d, d);
+    }
+    if (curDev && curDev !== 'MAIN' && !devices.includes(curDev)) {
+      addOpt(curDev, curDev + ' ' + t('opt_disconnected'));
+    }
+    devSel.value = curDev || '';
+  };
+  fillDeviceSelect('p_phoneAudioDevice', draftPc.phoneAudioDevice || '');
+  fillDeviceSelect('p_voiceNoteAudioDevice', draftPc.voiceNoteAudioDevice || '');
+
+  const pv = (typeof draftPc.phoneCallVol === 'number') ? draftPc.phoneCallVol : 5;
+  document.getElementById('a_phoneVol').value = pv;
+  document.getElementById('p_phoneVolVal').textContent = pv === 0 ? 'OFF (0)' : (pv + ' / 10');
+
+  const vnv = (typeof draftPc.voiceNoteVol === 'number') ? draftPc.voiceNoteVol : 5;
+  document.getElementById('a_vnVol').value = vnv;
+  document.getElementById('p_voiceNoteVolVal').textContent = vnv === 0 ? 'OFF (0)' : (vnv + ' / 10');
+
+  document.getElementById('a_bg0').classList.toggle('active', !draftCfg.animatedBg);
+  document.getElementById('a_bg1').classList.toggle('active', !!draftCfg.animatedBg);
+  document.getElementById('a_con0').classList.toggle('active', !draftCfg.showConsole);
+  document.getElementById('a_con1').classList.toggle('active', !!draftCfg.showConsole);
+}
+
+function updateGateAndPlay() {
+  const pill = document.getElementById('heroPill');
+  const pillText = document.getElementById('heroPillText');
+  const dz = document.getElementById('gateDropzone');
+  const btnPlay = document.getElementById('btnPlay');
+  const btnPrep = document.getElementById('btnPrepareQuick');
+  const homePlay = document.getElementById('btnHomePlay');
+  const homePlayTxt = document.getElementById('btnHomePlayText');
+  const homeDot = document.getElementById('homeStatusDot');
+
+  const vr = lastVerify || (appState && appState.verification);
+  const verifiedReady = !!(appState && appState.gameDataReady && appState.runnerExists);
+
+  if (verifiedReady) {
+    pill.className = 'status-pill ok';
+    pillText.textContent = t('pill_ok');
+    homeDot.className = 'home-dot ok';
+  } else if (vr && vr.ok) {
+    pill.className = 'status-pill warn';
+    pillText.textContent = t('pill_warn');
+    homeDot.className = 'home-dot';
+  } else {
+    pill.className = 'status-pill err';
+    pillText.textContent = t('pill_err');
+    homeDot.className = 'home-dot err';
+  }
+
+  dz.classList.remove('verified', 'invalid');
+  if (vr && vr.checks && vr.checks.length > 0) {
+    dz.classList.add(vr.ok ? 'verified' : 'invalid');
+    document.getElementById('gateSummary').textContent = vr.summary;
+    renderChecks(vr);
+  } else {
+    document.getElementById('gateSummary').textContent = t('gate_none');
+    renderChecks(null);
+  }
+  document.getElementById('gatePath').textContent =
+    selectedSourcePath || (appState && appState.cfg.gameSourcePath) || t('gate_drop');
+
+  btnPrep.style.display = (vr && vr.ok && !verifiedReady) ? 'inline-flex' : 'none';
+
+  homePlay.classList.remove('frost-ready');
+  if (appState && appState.gameRunning) {
+    btnPlay.disabled = true;
+    btnPlay.textContent = t('play_running');
+    homePlay.disabled = true;
+    homePlayTxt.textContent = t('play_running');
+    homePlay.title = '';
+  } else if (appState && appState.pipelineRunning) {
+    btnPlay.disabled = true;
+    btnPlay.textContent = t('play_processing');
+    homePlay.disabled = true;
+    homePlayTxt.textContent = t('play_processing');
+    homePlay.title = '';
+  } else if (verifiedReady) {
+    btnPlay.disabled = false;
+    btnPlay.textContent = t('play');
+    homePlay.disabled = false;
+    homePlay.classList.add('frost-ready');
+    homePlayTxt.textContent = t('play');
+    homePlay.title = t('play_tip_ready');
+  } else {
+    btnPlay.disabled = !(vr && vr.ok);
+    btnPlay.textContent = (vr && vr.ok) ? t('play_prepare') : t('play');
+    homePlay.disabled = true;
+    homePlayTxt.textContent = t('play');
+    homePlay.title = t('play_tip_locked');
+  }
+
+  document.getElementById('btnCancelPipe').style.display = (appState && appState.pipelineRunning) ? 'inline-flex' : 'none';
+  document.getElementById('btnRunPrep').disabled = !!(appState && appState.pipelineRunning);
+  const forceBtn = document.getElementById('btnForceRecomp');
+  forceBtn.style.display = (appState && appState.repoRoot) ? 'inline-flex' : 'none';
+  forceBtn.disabled = !!(appState && appState.pipelineRunning);
+}
+
+function renderSlots(slots) {
+  const tb = document.getElementById('slotsBody');
+  tb.innerHTML = '';
+  for (const s of (slots || [])) {
+    const tr = document.createElement('tr');
+    const mb = s.exists ? ((s.sizeBytes / (1024 * 1024)).toFixed(1) + ' MB') : '—';
+    tr.innerHTML = `
+      <td><strong>#${s.index + 1}</strong></td>
+      <td><input type="text" value="${esc(s.label)}" style="min-width:190px" onchange="send({action:'renameSlot', index:${s.index}, label:this.value})"></td>
+      <td style="color:var(--text-muted)">${s.exists ? esc(s.dateStr) : esc(t('slot_empty'))}</td>
+      <td>${mb}</td>
+      <td>${s.exists ? `<button class="btn btn-danger" style="padding:5px 10px" onclick="send({action:'deleteSlot', index:${s.index}})">${esc(t('btn_delete'))}</button>` : ''}</td>
+    `;
+    tb.appendChild(tr);
+  }
+}
+
+window.chrome && window.chrome.webview && window.chrome.webview.addEventListener('message', ev => {
+  const msg = ev.data;
+  if (!msg || !msg.type) return;
+
+  if (msg.type === 'state') {
+    const wasReady = !!(appState && appState.gameDataReady);
+    appState = msg;
+    if (!dirty) {
+      draftPc = { ...msg.pc };
+      draftCfg = { ...msg.cfg };
+    }
+    if (msg.pc && msg.pc.gameLang && I18N[msg.pc.gameLang]) {
+      let savedLang = null;
+      try { savedLang = localStorage.getItem('shsm_lang'); } catch (e) {}
+      if (!savedLang) {
+        currentLang = msg.pc.gameLang;
+        try { localStorage.setItem('shsm_lang', currentLang); } catch (e) {}
+        const KB_DEFAULTS = {
+  kbMoveUp: 87, kbMoveDown: 83, kbMoveLeft: 65, kbMoveRight: 68,
+  kbSprint: 340, kbSlowWalk: 341, kbInteract: 69, kbInteractAlt: 257, kbInteractAlt2: 32,
+  kbFlashlight: 81, kbLookBehind: 67, kbPhone: 258, kbZoom: -2,
+  kbPhoneUp: 265, kbPhoneDown: 264, kbPhoneLeft: 263, kbPhoneRight: 262,
+  kbPause: 256, kbCancel: 259
+};
+const KB_ITEMS = [
+  ['kbMoveUp', 'Avanzar', 'Move Forward'],
+  ['kbMoveDown', 'Retroceder', 'Move Back'],
+  ['kbMoveLeft', 'Izquierda', 'Move Left'],
+  ['kbMoveRight', 'Derecha', 'Move Right'],
+  ['kbSprint', 'Correr / Sprint', 'Run / Sprint'],
+  ['kbSlowWalk', 'Caminar Lento', 'Slow Walk'],
+  ['kbInteract', 'Interactuar / Puerta', 'Interact / Door'],
+  ['kbInteractAlt', 'Interactuar (Alt)', 'Interact (Alt)'],
+  ['kbInteractAlt2', 'Interactuar (Alt 2)', 'Interact (Alt 2)'],
+  ['kbFlashlight', 'Linterna', 'Flashlight'],
+  ['kbLookBehind', 'Mirar Atrás', 'Look Behind'],
+  ['kbPhone', 'Celular', 'Cell Phone'],
+  ['kbZoom', 'Zoom (Mantener)', 'Zoom (Hold)'],
+  ['kbPhoneUp', 'Celular Arriba', 'Phone Up'],
+  ['kbPhoneDown', 'Celular Abajo', 'Phone Down'],
+  ['kbPhoneLeft', 'Celular Izq.', 'Phone Left'],
+  ['kbPhoneRight', 'Celular Der.', 'Phone Right'],
+  ['kbPause', 'Menú Pausa', 'Pause Menu'],
+  ['kbCancel', 'Cancelar / Atrás', 'Cancel / Back']
+];
+let activeRebindKey = null;
+
+function formatGlfwCode(code) {
+  if (code === -1) return 'MOUSE L';
+  if (code === -2) return 'MOUSE R';
+  if (code === -3) return 'MOUSE M';
+  if (code === -4) return 'MOUSE 4';
+  if (code === -5) return 'MOUSE 5';
+  const map = {
+    32:'SPACE', 256:'ESC', 257:'ENTER', 258:'TAB', 259:'BACKSP', 260:'INS', 261:'DEL',
+    262:'RIGHT', 263:'LEFT', 264:'DOWN', 265:'UP', 266:'PGUP', 267:'PGDN', 268:'HOME', 269:'END',
+    335:'NUM ENT', 340:'L-SHIFT', 341:'L-CTRL', 342:'L-ALT', 344:'R-SHIFT', 345:'R-CTRL', 346:'R-ALT'
+  };
+  if (map[code]) return map[code];
+  if (code >= 65 && code <= 90) return String.fromCharCode(code);
+  if (code >= 48 && code <= 57) return String.fromCharCode(code);
+  if (code >= 290 && code <= 301) return 'F' + (code - 289);
+  return 'KEY ' + code;
+}
+
+function eventToGlfwKey(ev) {
+  const c = ev.code || '';
+  if (c.startsWith('Key') && c.length === 4) return c.charCodeAt(3);
+  if (c.startsWith('Digit') && c.length === 6) return c.charCodeAt(5);
+  const map = {
+    Space:32, Escape:256, Enter:257, NumpadEnter:335, Tab:258, Backspace:259,
+    Insert:260, Delete:261, ArrowRight:262, ArrowLeft:263, ArrowDown:264, ArrowUp:265,
+    PageUp:266, PageDown:267, Home:268, End:269,
+    ShiftLeft:340, ControlLeft:341, AltLeft:342, ShiftRight:344, ControlRight:345, AltRight:346
+  };
+  if (map[c]) return map[c];
+  if (c.startsWith('F')) {
+    const n = parseInt(c.slice(1), 10);
+    if (n >= 1 && n <= 12) return 289 + n;
+  }
+  return 0;
+}
+
+function renderKbBinds() {
+  const grid = document.getElementById('kbBindsGrid');
+  if (!grid || !draftPc) return;
+  const isEs = (currentLang === 'es');
+  grid.innerHTML = '';
+  for (const [k, lblEs, lblEn] of KB_ITEMS) {
+    const row = document.createElement('div');
+    row.className = 'setting-row';
+    row.style.padding = '8px 10px';
+    row.style.borderRadius = '8px';
+    row.style.background = 'rgba(10,16,26,0.45)';
+    const val = (typeof draftPc[k] === 'number') ? draftPc[k] : KB_DEFAULTS[k];
+    const listening = (activeRebindKey === k);
+    const btn = document.createElement('button');
+    btn.className = listening ? 'btn btn-primary' : 'btn';
+    btn.style.minWidth = '112px';
+    btn.style.padding = '5px 10px';
+    btn.style.fontSize = '12px';
+    btn.textContent = listening ? (isEs ? 'Pulsa tecla...' : 'Press key...') : formatGlfwCode(val);
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      activeRebindKey = (activeRebindKey === k) ? null : k;
+      renderKbBinds();
+    };
+    const lbl = document.createElement('div');
+    lbl.className = 'setting-label';
+    lbl.style.fontSize = '12.5px';
+    lbl.textContent = isEs ? lblEs : lblEn;
+    row.appendChild(lbl);
+    row.appendChild(btn);
+    grid.appendChild(row);
+  }
+}
+
+function resetControlsDefaults() {
+  if (!draftPc) return;
+  draftPc.mouseSens = 5;
+  draftPc.mouseInvertY = false;
+  draftPc.skipIntro = false;
+  Object.assign(draftPc, KB_DEFAULTS);
+  activeRebindKey = null;
+  setDirty(true);
+  renderControls();
+}
+
+window.addEventListener('keydown', (e) => {
+  if (!activeRebindKey || !draftPc) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (e.code === 'Escape') {
+    activeRebindKey = null;
+    renderKbBinds();
+    return;
+  }
+  const code = eventToGlfwKey(e);
+  if (code > 0) {
+    draftPc[activeRebindKey] = code;
+    activeRebindKey = null;
+    setDirty(true);
+    renderKbBinds();
+  }
+}, true);
+
+window.addEventListener('mousedown', (e) => {
+  if (!activeRebindKey || !draftPc) return;
+  if (e.target && e.target.closest && e.target.closest('#kbBindsGrid button')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const map = {0: -1, 2: -2, 1: -3, 3: -4, 4: -5};
+  if (map[e.button]) {
+    draftPc[activeRebindKey] = map[e.button];
+    activeRebindKey = null;
+    setDirty(true);
+    renderKbBinds();
+  }
+}, true);
+
+applyTranslations();
+      } else if (currentLang !== msg.pc.gameLang) {
+        if (draftPc) draftPc.gameLang = currentLang;
+        send({ action: 'setLanguage', lang: currentLang });
+      }
+    }
+    if (msg.gameDataReady) {
+      if (!selectedSourcePath && msg.cfg.gameSourcePath)
+        selectedSourcePath = msg.cfg.gameSourcePath;
+      if (msg.verification && msg.verification.checks && msg.verification.checks.length > 0)
+        lastVerify = msg.verification;
+    } else if (wasReady || (!msg.cfg.gameSourcePath && !selectedSourcePath)) {
+      selectedSourcePath = '';
+      lastVerify = null;
+    }
+
+    document.getElementById('hwGpu').textContent = msg.hw.gpuName + (msg.hw.gpuVramMb ? ` (${Math.round(msg.hw.gpuVramMb/1024)} GB)` : '');
+    document.getElementById('hwCpu').textContent = (msg.hw.cpuName || 'x64') + (msg.hw.hasAvx2 ? ' · AVX2' : '');
+    const monHz = msg.hw.monitorHz || 60;
+    document.getElementById('hwMon').textContent = msg.hw.monitorW + ' × ' + msg.hw.monitorH + ' · ' + monHz + ' Hz';
+    document.querySelectorAll('.opt-auto-fps').forEach(o => {
+      o.textContent = t('auto_mon_hz').replace('{hz}', monHz);
+    });
+    document.getElementById('hwRunner').textContent = msg.runnerExists ? t('hw_runner_ok') : t('hw_runner_pending');
+
+    renderControls();
+    renderSlots(msg.slots);
+    updateGateAndPlay();
+  }
+  else if (msg.type === 'verifyResult') {
+    selectedSourcePath = msg.path;
+    lastVerify = msg;
+    updateGateAndPlay();
+    showToast(msg.ok ? t('toast_verified_ok') : msg.summary, msg.ok);
+  }
+  else if (msg.type === 'pipelineProgress') {
+    if (appState) appState.pipelineRunning = true;
+    updateGateAndPlay();
+    document.getElementById('pipeStatus').textContent = msg.status || '';
+    document.getElementById('pipeDetail').textContent = msg.detail || '';
+    document.getElementById('pipeBar').style.width = Math.max(0, Math.min(100, msg.percent || 0)) + '%';
+
+    const order = ['verify', 'extract', 'recomp', 'build'];
+    const curIdx = order.indexOf(msg.stage);
+    order.forEach((st, idx) => {
+      const box = document.getElementById('st-' + st);
+      const txt = document.getElementById('st-' + st + '-txt');
+      box.classList.remove('active', 'done');
+      if (idx < curIdx || (idx === curIdx && msg.percent >= 100)) {
+        box.classList.add('done');
+        txt.textContent = t('st_done');
+      } else if (idx === curIdx) {
+        box.classList.add('active');
+        txt.textContent = Math.round(msg.percent) + '%';
+      }
+    });
+  }
+  else if (msg.type === 'pipelineLog') {
+    const log = document.getElementById('pipeLog');
+    const div = document.createElement('div');
+    div.textContent = msg.line;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+  }
+  else if (msg.type === 'pipelineDone') {
+    if (appState) appState.pipelineRunning = false;
+    document.getElementById('pipeStatus').textContent = msg.message;
+    showToast(msg.message, msg.ok);
+    updateGateAndPlay();
+  }
+  else if (msg.type === 'gameState') {
+    if (appState) appState.gameRunning = !!msg.running;
+    document.getElementById('footerStatus').textContent = msg.running ? t('status_running') : t('status_ready');
+    updateGateAndPlay();
+  }
+  else if (msg.type === 'toast') {
+    showToast(msg.text, msg.ok !== false);
+  }
+});
+
+// Ambient winter snow Canvas2D
+(() => {
+  const canvas = document.getElementById('snowCanvas');
+  const ctx = canvas.getContext('2d');
+  let w = 0, h = 0;
+  const flakes = Array.from({ length: 85 }, () => ({
+    x: Math.random(), y: Math.random(),
+    r: 0.9 + Math.random() * 2.2,
+    vy: 0.0006 + Math.random() * 0.0014,
+    vx: -0.00025 + Math.random() * 0.0005,
+    a: 0.20 + Math.random() * 0.55
+  }));
+  function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+  window.addEventListener('resize', resize);
+  resize();
+  function tick() {
+    if (!draftCfg || draftCfg.animatedBg !== false) {
+      ctx.clearRect(0, 0, w, h);
+      for (const f of flakes) {
+        f.x += f.vx; f.y += f.vy;
+        if (f.y > 1) { f.y = -0.02; f.x = Math.random(); }
+        if (f.x < 0) f.x = 1; else if (f.x > 1) f.x = 0;
+        ctx.fillStyle = `rgba(215, 240, 255, ${f.a})`;
+        ctx.beginPath();
+        ctx.arc(f.x * w, f.y * h, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      ctx.clearRect(0, 0, w, h);
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+
+const KB_DEFAULTS = {
+  kbMoveUp: 87, kbMoveDown: 83, kbMoveLeft: 65, kbMoveRight: 68,
+  kbSprint: 340, kbSlowWalk: 341, kbInteract: 69, kbInteractAlt: 257, kbInteractAlt2: 32,
+  kbFlashlight: 81, kbLookBehind: 67, kbPhone: 258, kbZoom: -2,
+  kbPhoneUp: 265, kbPhoneDown: 264, kbPhoneLeft: 263, kbPhoneRight: 262,
+  kbPause: 256, kbCancel: 259
+};
+const KB_ITEMS = [
+  ['kbMoveUp', 'Avanzar', 'Move Forward'],
+  ['kbMoveDown', 'Retroceder', 'Move Back'],
+  ['kbMoveLeft', 'Izquierda', 'Move Left'],
+  ['kbMoveRight', 'Derecha', 'Move Right'],
+  ['kbSprint', 'Correr / Sprint', 'Run / Sprint'],
+  ['kbSlowWalk', 'Caminar Lento', 'Slow Walk'],
+  ['kbInteract', 'Interactuar / Puerta', 'Interact / Door'],
+  ['kbInteractAlt', 'Interactuar (Alt)', 'Interact (Alt)'],
+  ['kbInteractAlt2', 'Interactuar (Alt 2)', 'Interact (Alt 2)'],
+  ['kbFlashlight', 'Linterna', 'Flashlight'],
+  ['kbLookBehind', 'Mirar Atrás', 'Look Behind'],
+  ['kbPhone', 'Celular', 'Cell Phone'],
+  ['kbZoom', 'Zoom (Mantener)', 'Zoom (Hold)'],
+  ['kbPhoneUp', 'Celular Arriba', 'Phone Up'],
+  ['kbPhoneDown', 'Celular Abajo', 'Phone Down'],
+  ['kbPhoneLeft', 'Celular Izq.', 'Phone Left'],
+  ['kbPhoneRight', 'Celular Der.', 'Phone Right'],
+  ['kbPause', 'Menú Pausa', 'Pause Menu'],
+  ['kbCancel', 'Cancelar / Atrás', 'Cancel / Back']
+];
+let activeRebindKey = null;
+
+function formatGlfwCode(code) {
+  if (code === -1) return 'MOUSE L';
+  if (code === -2) return 'MOUSE R';
+  if (code === -3) return 'MOUSE M';
+  if (code === -4) return 'MOUSE 4';
+  if (code === -5) return 'MOUSE 5';
+  const map = {
+    32:'SPACE', 256:'ESC', 257:'ENTER', 258:'TAB', 259:'BACKSP', 260:'INS', 261:'DEL',
+    262:'RIGHT', 263:'LEFT', 264:'DOWN', 265:'UP', 266:'PGUP', 267:'PGDN', 268:'HOME', 269:'END',
+    335:'NUM ENT', 340:'L-SHIFT', 341:'L-CTRL', 342:'L-ALT', 344:'R-SHIFT', 345:'R-CTRL', 346:'R-ALT'
+  };
+  if (map[code]) return map[code];
+  if (code >= 65 && code <= 90) return String.fromCharCode(code);
+  if (code >= 48 && code <= 57) return String.fromCharCode(code);
+  if (code >= 290 && code <= 301) return 'F' + (code - 289);
+  return 'KEY ' + code;
+}
+
+function eventToGlfwKey(ev) {
+  const c = ev.code || '';
+  if (c.startsWith('Key') && c.length === 4) return c.charCodeAt(3);
+  if (c.startsWith('Digit') && c.length === 6) return c.charCodeAt(5);
+  const map = {
+    Space:32, Escape:256, Enter:257, NumpadEnter:335, Tab:258, Backspace:259,
+    Insert:260, Delete:261, ArrowRight:262, ArrowLeft:263, ArrowDown:264, ArrowUp:265,
+    PageUp:266, PageDown:267, Home:268, End:269,
+    ShiftLeft:340, ControlLeft:341, AltLeft:342, ShiftRight:344, ControlRight:345, AltRight:346
+  };
+  if (map[c]) return map[c];
+  if (c.startsWith('F')) {
+    const n = parseInt(c.slice(1), 10);
+    if (n >= 1 && n <= 12) return 289 + n;
+  }
+  return 0;
+}
+
+function renderKbBinds() {
+  const grid = document.getElementById('kbBindsGrid');
+  if (!grid || !draftPc) return;
+  const isEs = (currentLang === 'es');
+  grid.innerHTML = '';
+  for (const [k, lblEs, lblEn] of KB_ITEMS) {
+    const row = document.createElement('div');
+    row.className = 'setting-row';
+    row.style.padding = '8px 10px';
+    row.style.borderRadius = '8px';
+    row.style.background = 'rgba(10,16,26,0.45)';
+    const val = (typeof draftPc[k] === 'number') ? draftPc[k] : KB_DEFAULTS[k];
+    const listening = (activeRebindKey === k);
+    const btn = document.createElement('button');
+    btn.className = listening ? 'btn btn-primary' : 'btn';
+    btn.style.minWidth = '112px';
+    btn.style.padding = '5px 10px';
+    btn.style.fontSize = '12px';
+    btn.textContent = listening ? (isEs ? 'Pulsa tecla...' : 'Press key...') : formatGlfwCode(val);
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      activeRebindKey = (activeRebindKey === k) ? null : k;
+      renderKbBinds();
+    };
+    const lbl = document.createElement('div');
+    lbl.className = 'setting-label';
+    lbl.style.fontSize = '12.5px';
+    lbl.textContent = isEs ? lblEs : lblEn;
+    row.appendChild(lbl);
+    row.appendChild(btn);
+    grid.appendChild(row);
+  }
+}
+
+function resetControlsDefaults() {
+  if (!draftPc) return;
+  draftPc.mouseSens = 5;
+  draftPc.mouseInvertY = false;
+  draftPc.skipIntro = false;
+  Object.assign(draftPc, KB_DEFAULTS);
+  activeRebindKey = null;
+  setDirty(true);
+  renderControls();
+}
+
+window.addEventListener('keydown', (e) => {
+  if (!activeRebindKey || !draftPc) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (e.code === 'Escape') {
+    activeRebindKey = null;
+    renderKbBinds();
+    return;
+  }
+  const code = eventToGlfwKey(e);
+  if (code > 0) {
+    draftPc[activeRebindKey] = code;
+    activeRebindKey = null;
+    setDirty(true);
+    renderKbBinds();
+  }
+}, true);
+
+window.addEventListener('mousedown', (e) => {
+  if (!activeRebindKey || !draftPc) return;
+  if (e.target && e.target.closest && e.target.closest('#kbBindsGrid button')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const map = {0: -1, 2: -2, 1: -3, 3: -4, 4: -5};
+  if (map[e.button]) {
+    draftPc[activeRebindKey] = map[e.button];
+    activeRebindKey = null;
+    setDirty(true);
+    renderKbBinds();
+  }
+}, true);
+
+applyTranslations();
+send({ action: 'init' });
+</script>
+</body>
+</html>

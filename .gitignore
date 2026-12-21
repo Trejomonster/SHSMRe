@@ -1,0 +1,69 @@
+# Build outputs & IDE metadata
+/bin/
+/intermediate/
+.vs/
+.vscode/
+.idea/
+out/
+build/
+launcher/build/
+release_upload/
+recomp_out/
+android/app/.cxx/
+android/local.properties
+android/.gradle/
+
+# Third-party proprietary / fetched SDKs
+third_party/
+
+# Compiled binaries, libraries, debug symbols, and archives
+*.exe
+*.dll
+*.lib
+*.pdb
+*.ilk
+*.exp
+*.obj
+*.tlog
+*.ipch
+*.log
+*.zip
+*.7z
+*.rar
+
+# Copyrighted PS2 game files & dumps (Bring Your Own Game)
+game_data/
+MODULES/
+MOVIES/
+SYSTEM.CNF
+SLUS_*
+SLES_*
+SLPS_*
+*.iso
+*.ISO
+*.bin
+*.BIN
+*.img
+*.IMG
+*.arc
+*.ARC
+
+# Local runtime state, saves, and user settings
+mc0/
+mc1/
+savestate_slot*.bin
+pc_settings.ini
+launcher_settings.json
+recomp_config_runtime.toml
+imgui.ini
+last_run.log
+bench_results.txt
+
+# Generated recompiled game C++ code (produced locally from your own SLUS_218.99)
+ps2xRuntime/include/ps2_recompiled_functions.h
+ps2xRuntime/include/ps2_recompiled_stubs.h
+ps2xRuntime/src/runner/
+ps2xRuntime/output/
+
+# Keep precompiled Vulkan SPIR-V shaders tracked
+!ps2xRuntime/src/lib/gs/shaders/*.spv

@@ -1,0 +1,35 @@
+#include <winresrc.h>
+#include "resource.h"
+
+IDR_UI_HTML  RCDATA "../ui/index.html"
+IDR_HERO_JPG RCDATA "../assets/hero_bg.jpg"
+IDR_LOGO_PNG RCDATA "../assets/game_logo.png"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,0,0,0
+ PRODUCTVERSION 1,0,0,0
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "Shattered Memories PC Recomp Project"
+            VALUE "FileDescription", "Silent Hill: Shattered Memories PC Recomp Launcher"
+            VALUE "FileVersion", "1.0.0.0"
+            VALUE "InternalName", "ShatteredMemoriesLauncher"
+            VALUE "LegalCopyright", "Open Source PC Recompilation Runtime (Bring Your Own Game)"
+            VALUE "OriginalFilename", "ShatteredMemoriesLauncher.exe"
+            VALUE "ProductName", "Shattered Memories PC Recomp"
+            VALUE "ProductVersion", "1.0.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

@@ -32,9 +32,9 @@ third_party/
 *.rar
 
 # Copyrighted PS2 game files & dumps (Bring Your Own Game)
-game_data/
-MODULES/
-MOVIES/
+/game_data/
+/MODULES/
+/MOVIES/
 SYSTEM.CNF
 SLUS_*
 SLES_*

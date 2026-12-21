@@ -479,7 +479,8 @@ namespace pipeline
                         if (useVs2022)
                         {
                             cfgCmd = "\"" + cmakeExe + "\" -S \"" + toForwardSlashes(pathu::toUtf8(paths.repoRoot)) +
-                                     "\" -B \"" + toForwardSlashes(pathu::toUtf8(buildDir)) + "\" -G \"Visual Studio 17 2022\" -A x64";
+                                     "\" -B \"" + toForwardSlashes(pathu::toUtf8(buildDir)) + "\" -G \"Visual Studio 17 2022\" -A x64"
+                                     " -DPS2X_ENABLE_AGRESSIVE_LOGS=OFF -DPS2X_ENABLE_IOP_RPC_TRACE=OFF -DPS2X_RUNNER_UNITY_BUILD_BATCH_SIZE=256";
                         }
                         else
                         {
@@ -490,7 +491,8 @@ namespace pipeline
                                      " -DCMAKE_CXX_COMPILER=\"" + toForwardSlashes(pathu::toUtf8(pt.clangxxExe)) + "\""
                                      " -DCMAKE_RC_COMPILER=\"" + toForwardSlashes(pathu::toUtf8(pt.windresExe)) + "\""
                                      " -DCMAKE_MAKE_PROGRAM=\"" + toForwardSlashes(pathu::toUtf8(pt.ninjaExe)) + "\""
-                                     " -DPS2X_BUILD_ANALYZER=OFF -DPS2X_BUILD_TEST=OFF -DPS2X_BUILD_STUDIO=OFF";
+                                     " -DPS2X_BUILD_ANALYZER=OFF -DPS2X_BUILD_TEST=OFF -DPS2X_BUILD_STUDIO=OFF"
+                                     " -DPS2X_ENABLE_AGRESSIVE_LOGS=OFF -DPS2X_ENABLE_IOP_RPC_TRACE=OFF -DPS2X_RUNNER_UNITY_BUILD_BATCH_SIZE=256";
                         }
                         emitLog(emit, "> " + cfgCmd);
                         if (runProcessCapture(cfgCmd, paths.repoRoot, cancelFlag, emit) != 0)
@@ -580,7 +582,8 @@ namespace pipeline
                 if (useVs2022)
                 {
                     recfgCmd = "\"" + cmakeExe + "\" -S \"" + toForwardSlashes(pathu::toUtf8(paths.repoRoot)) +
-                               "\" -B \"" + toForwardSlashes(pathu::toUtf8(buildDir)) + "\" -G \"Visual Studio 17 2022\" -A x64";
+                               "\" -B \"" + toForwardSlashes(pathu::toUtf8(buildDir)) + "\" -G \"Visual Studio 17 2022\" -A x64"
+                               " -DPS2X_ENABLE_AGRESSIVE_LOGS=OFF -DPS2X_ENABLE_IOP_RPC_TRACE=OFF -DPS2X_RUNNER_UNITY_BUILD_BATCH_SIZE=256";
                 }
                 else
                 {
@@ -591,7 +594,8 @@ namespace pipeline
                                " -DCMAKE_CXX_COMPILER=\"" + toForwardSlashes(pathu::toUtf8(pt.clangxxExe)) + "\""
                                " -DCMAKE_RC_COMPILER=\"" + toForwardSlashes(pathu::toUtf8(pt.windresExe)) + "\""
                                " -DCMAKE_MAKE_PROGRAM=\"" + toForwardSlashes(pathu::toUtf8(pt.ninjaExe)) + "\""
-                               " -DPS2X_BUILD_RECOMP=OFF -DPS2X_BUILD_ANALYZER=OFF -DPS2X_BUILD_TEST=OFF -DPS2X_BUILD_STUDIO=OFF";
+                               " -DPS2X_BUILD_RECOMP=OFF -DPS2X_BUILD_ANALYZER=OFF -DPS2X_BUILD_TEST=OFF -DPS2X_BUILD_STUDIO=OFF"
+                               " -DPS2X_ENABLE_AGRESSIVE_LOGS=OFF -DPS2X_ENABLE_IOP_RPC_TRACE=OFF -DPS2X_RUNNER_UNITY_BUILD_BATCH_SIZE=256";
                 }
                 emitLog(emit, "> " + recfgCmd);
                 if (runProcessCapture(recfgCmd, paths.repoRoot, cancelFlag, emit) != 0)

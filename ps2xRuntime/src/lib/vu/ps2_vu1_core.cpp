@@ -759,6 +759,7 @@ namespace
     static bool cpuHasAvx2Fma()
     {
         static const bool s_has = []() -> bool {
+#if defined(_MSC_VER)
             int info[4]{};
             __cpuid(info, 1);
             const bool osxsave = (info[2] & (1 << 27)) != 0;
@@ -768,6 +769,11 @@ namespace
             if ((_xgetbv(0) & 0x6ull) != 0x6ull) return false;
             __cpuidex(info, 7, 0);
             return (info[1] & (1 << 5)) != 0;
+#elif defined(__x86_64__) || defined(_M_X64)
+            return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("fma");
+#else
+            return false;
+#endif
         }();
         return s_has;
     }

@@ -1268,6 +1268,16 @@ namespace shsm
                 }
             }
 
+            // Portable GPR accessors (avoid MSVC-only __m128i union members under Clang/MinGW).
+            struct ShsmGprHelper
+            {
+                static inline uint32_t u32(const R5900Context *c, int idx) { uint32_t v = 0u; std::memcpy(&v, &c->r[idx], sizeof(v)); return v; }
+                static inline uint64_t u64(const R5900Context *c, int idx) { uint64_t v = 0u; std::memcpy(&v, &c->r[idx], sizeof(v)); return v; }
+                static inline int64_t  i64(const R5900Context *c, int idx) { int64_t  v = 0;  std::memcpy(&v, &c->r[idx], sizeof(v)); return v; }
+                static inline void setU64(R5900Context *c, int idx, uint64_t v) { std::memcpy(&c->r[idx], &v, sizeof(v)); }
+                static inline void setI64(R5900Context *c, int idx, int64_t  v) { std::memcpy(&c->r[idx], &v, sizeof(v)); }
+            };
+
             // Coalesce split 5-block 2D clip loop 0x2A19B8..0x2A1A08 (dispatched ~275k times/2s in 3D scenes).
             if (runtime.hasFunction(0x2A19B8u) && runtime.hasFunction(0x2A19FCu))
             {
@@ -1276,12 +1286,12 @@ namespace shsm
                 runtime.replaceFunction(0x2A19B8u, [](uint8_t *rdram, R5900Context *ctx, PS2Runtime *rt)
                 {
                     int32_t v1 = static_cast<int32_t>(getRegU32(ctx, 3));
-                    const int64_t t1 = static_cast<int64_t>(ctx->r[9].m128i_i64[0]);
-                    uint64_t a0 = static_cast<uint64_t>(ctx->r[4].m128i_u64[0]);
-                    const uint64_t a1 = static_cast<uint64_t>(ctx->r[5].m128i_u64[0]);
-                    const uint64_t a2 = static_cast<uint64_t>(ctx->r[6].m128i_u64[0]);
-                    const uint64_t a3 = static_cast<uint64_t>(ctx->r[7].m128i_u64[0]);
-                    const uint64_t t0 = static_cast<uint64_t>(ctx->r[8].m128i_u64[0]);
+                    const int64_t t1 = ShsmGprHelper::i64(ctx, 9);
+                    uint64_t a0 = ShsmGprHelper::u64(ctx, 4);
+                    const uint64_t a1 = ShsmGprHelper::u64(ctx, 5);
+                    const uint64_t a2 = ShsmGprHelper::u64(ctx, 6);
+                    const uint64_t a3 = ShsmGprHelper::u64(ctx, 7);
+                    const uint64_t t0 = ShsmGprHelper::u64(ctx, 8);
                     const float f2 = ctx->f[2];
                     const float f29 = ctx->f[29];
                     const float f30 = ctx->f[30];
@@ -1307,8 +1317,8 @@ namespace shsm
                         }
                         break;
                     }
-                    ctx->r[3].m128i_i64[0] = static_cast<int64_t>(v1);
-                    ctx->r[4].m128i_u64[0] = a0;
+                    ShsmGprHelper::setI64(ctx, 3, static_cast<int64_t>(v1));
+                    ShsmGprHelper::setU64(ctx, 4, a0);
                     ctx->f[0] = f0;
                     ctx->f[1] = f1;
                     ctx->fcr31 = lastCond ? (ctx->fcr31 | 0x800000u) : (ctx->fcr31 & ~0x800000u);
@@ -1322,11 +1332,11 @@ namespace shsm
             {
                 runtime.replaceFunction(0x2A18B0u, [](uint8_t *rdram, R5900Context *ctx, PS2Runtime *)
                 {
-                    int32_t a0 = static_cast<int32_t>(ctx->r[4].m128i_u32[0]);
-                    const int64_t a1 = static_cast<int64_t>(ctx->r[5].m128i_i64[0]);
-                    const uint64_t a2 = static_cast<uint64_t>(ctx->r[6].m128i_u64[0]);
-                    const uint64_t s6 = static_cast<uint64_t>(ctx->r[22].m128i_u64[0]);
-                    uint32_t v1 = static_cast<uint32_t>(ctx->r[3].m128i_u32[0]);
+                    int32_t a0 = static_cast<int32_t>(ShsmGprHelper::u32(ctx, 4));
+                    const int64_t a1 = ShsmGprHelper::i64(ctx, 5);
+                    const uint64_t a2 = ShsmGprHelper::u64(ctx, 6);
+                    const uint64_t s6 = ShsmGprHelper::u64(ctx, 22);
+                    uint32_t v1 = ShsmGprHelper::u32(ctx, 3);
                     while (true)
                     {
                         uint16_t k0 = 0u;
@@ -1340,9 +1350,9 @@ namespace shsm
                             {
                                 int16_t val = 0;
                                 std::memcpy(&val, rdram + ((v1 + 4u) & PS2_RAM_MASK), sizeof(val));
-                                ctx->r[2].m128i_i64[0] = static_cast<int64_t>(val);
-                                ctx->r[3].m128i_i64[0] = static_cast<int64_t>(static_cast<int32_t>(v1));
-                                ctx->r[4].m128i_i64[0] = static_cast<int64_t>(a0);
+                                ShsmGprHelper::setI64(ctx, 2, static_cast<int64_t>(val));
+                                ShsmGprHelper::setI64(ctx, 3, static_cast<int64_t>(static_cast<int32_t>(v1)));
+                                ShsmGprHelper::setI64(ctx, 4, static_cast<int64_t>(a0));
                                 ctx->pc = 0x2A1778u;
                                 return;
                             }
@@ -1351,9 +1361,9 @@ namespace shsm
                         v1 += 6u;
                         if (!cont)
                         {
-                            ctx->r[2].m128i_u64[0] = 0u;
-                            ctx->r[3].m128i_i64[0] = static_cast<int64_t>(static_cast<int32_t>(v1));
-                            ctx->r[4].m128i_i64[0] = static_cast<int64_t>(a0);
+                            ShsmGprHelper::setU64(ctx, 2, 0u);
+                            ShsmGprHelper::setI64(ctx, 3, static_cast<int64_t>(static_cast<int32_t>(v1)));
+                            ShsmGprHelper::setI64(ctx, 4, static_cast<int64_t>(a0));
                             ctx->pc = 0x2A18D4u;
                             return;
                         }
@@ -1370,19 +1380,19 @@ namespace shsm
                 s_orig1A2E2C = runtime.lookupFunction(0x1A2E2Cu);
                 runtime.replaceFunction(0x1A2D10u, [](uint8_t *rdram, R5900Context *ctx, PS2Runtime *rt)
                 {
-                    if (ctx->pc != 0x1A2D10u || ctx->r[2].m128i_u64[0] != 0u)
+                    if (ctx->pc != 0x1A2D10u || ShsmGprHelper::u64(ctx, 2) != 0u)
                     {
                         s_orig1A2D10(rdram, ctx, rt);
                         return;
                     }
-                    const uint32_t s1 = ctx->r[17].m128i_u32[0];
-                    uint32_t s3 = ctx->r[19].m128i_u32[0];
-                    uint32_t s4 = ctx->r[20].m128i_u32[0];
-                    uint64_t s5_64 = ctx->r[21].m128i_u64[0];
-                    const uint32_t s6 = ctx->r[22].m128i_u32[0];
-                    const uint64_t s7 = ctx->r[23].m128i_u64[0];
+                    const uint32_t s1 = ShsmGprHelper::u32(ctx, 17);
+                    uint32_t s3 = ShsmGprHelper::u32(ctx, 19);
+                    uint32_t s4 = ShsmGprHelper::u32(ctx, 20);
+                    uint64_t s5_64 = ShsmGprHelper::u64(ctx, 21);
+                    const uint32_t s6 = ShsmGprHelper::u32(ctx, 22);
+                    const uint64_t s7 = ShsmGprHelper::u64(ctx, 23);
                     constexpr uint64_t s0 = 0x1FFFFull;
-                    uint64_t lastS2 = ctx->r[18].m128i_u64[0];
+                    uint64_t lastS2 = ShsmGprHelper::u64(ctx, 18);
                     while (true)
                     {
                         int32_t hdr32 = 0;
@@ -1394,10 +1404,10 @@ namespace shsm
                         lastS2 = s2_64;
                         if (s5_64 < s2_64)
                         {
-                            ctx->r[4].m128i_i64[0] = static_cast<int64_t>(static_cast<int32_t>(s1));
-                            ctx->r[19].m128i_i64[0] = static_cast<int64_t>(static_cast<int32_t>(s3));
-                            ctx->r[20].m128i_i64[0] = static_cast<int64_t>(static_cast<int32_t>(s4));
-                            ctx->r[21].m128i_u64[0] = s5_64;
+                            ShsmGprHelper::setI64(ctx, 4, static_cast<int64_t>(static_cast<int32_t>(s1)));
+                            ShsmGprHelper::setI64(ctx, 19, static_cast<int64_t>(static_cast<int32_t>(s3)));
+                            ShsmGprHelper::setI64(ctx, 20, static_cast<int64_t>(static_cast<int32_t>(s4)));
+                            ShsmGprHelper::setU64(ctx, 21, s5_64);
                             ctx->pc = 0x1A2E2Cu;
                             s_orig1A2E2C(rdram, ctx, rt);
                             return;
@@ -1449,25 +1459,25 @@ namespace shsm
                         const uint64_t nextV0 = static_cast<uint64_t>(s3 & 3u);
                         if (done)
                         {
-                            ctx->r[2].m128i_u64[0] = nextV0;
-                            ctx->r[4].m128i_i64[0] = static_cast<int64_t>(static_cast<int32_t>(s1));
-                            ctx->r[16].m128i_u64[0] = s0;
-                            ctx->r[18].m128i_u64[0] = lastS2;
-                            ctx->r[19].m128i_i64[0] = static_cast<int64_t>(static_cast<int32_t>(s3));
-                            ctx->r[20].m128i_i64[0] = static_cast<int64_t>(static_cast<int32_t>(s4));
-                            ctx->r[21].m128i_u64[0] = s5_64;
+                            ShsmGprHelper::setU64(ctx, 2, nextV0);
+                            ShsmGprHelper::setI64(ctx, 4, static_cast<int64_t>(static_cast<int32_t>(s1)));
+                            ShsmGprHelper::setU64(ctx, 16, s0);
+                            ShsmGprHelper::setU64(ctx, 18, lastS2);
+                            ShsmGprHelper::setI64(ctx, 19, static_cast<int64_t>(static_cast<int32_t>(s3)));
+                            ShsmGprHelper::setI64(ctx, 20, static_cast<int64_t>(static_cast<int32_t>(s4)));
+                            ShsmGprHelper::setU64(ctx, 21, s5_64);
                             ctx->pc = 0x1A2EDCu;
                             return;
                         }
                         if (nextV0 != 0u)
                         {
-                            ctx->r[2].m128i_u64[0] = nextV0;
-                            ctx->r[4].m128i_i64[0] = static_cast<int64_t>(static_cast<int32_t>(s1));
-                            ctx->r[16].m128i_u64[0] = s0;
-                            ctx->r[18].m128i_u64[0] = lastS2;
-                            ctx->r[19].m128i_i64[0] = static_cast<int64_t>(static_cast<int32_t>(s3));
-                            ctx->r[20].m128i_i64[0] = static_cast<int64_t>(static_cast<int32_t>(s4));
-                            ctx->r[21].m128i_u64[0] = s5_64;
+                            ShsmGprHelper::setU64(ctx, 2, nextV0);
+                            ShsmGprHelper::setI64(ctx, 4, static_cast<int64_t>(static_cast<int32_t>(s1)));
+                            ShsmGprHelper::setU64(ctx, 16, s0);
+                            ShsmGprHelper::setU64(ctx, 18, lastS2);
+                            ShsmGprHelper::setI64(ctx, 19, static_cast<int64_t>(static_cast<int32_t>(s3)));
+                            ShsmGprHelper::setI64(ctx, 20, static_cast<int64_t>(static_cast<int32_t>(s4)));
+                            ShsmGprHelper::setU64(ctx, 21, s5_64);
                             ctx->pc = 0x1A2D10u;
                             s_orig1A2D10(rdram, ctx, rt);
                             return;
@@ -1481,12 +1491,12 @@ namespace shsm
             {
                 runtime.replaceFunction(0x2C136Cu, [](uint8_t *rdram, R5900Context *ctx, PS2Runtime *)
                 {
-                    const uint32_t sp = ctx->r[29].m128i_u32[0];
-                    const uint32_t s0 = ctx->r[16].m128i_u32[0];
-                    int32_t s1 = static_cast<int32_t>(ctx->r[17].m128i_u32[0]);
-                    uint64_t s2 = ctx->r[18].m128i_u64[0];
-                    uint32_t s3 = ctx->r[19].m128i_u32[0];
-                    uint64_t v0 = ctx->r[2].m128i_u64[0];
+                    const uint32_t sp = ShsmGprHelper::u32(ctx, 29);
+                    const uint32_t s0 = ShsmGprHelper::u32(ctx, 16);
+                    int32_t s1 = static_cast<int32_t>(ShsmGprHelper::u32(ctx, 17));
+                    uint64_t s2 = ShsmGprHelper::u64(ctx, 18);
+                    uint32_t s3 = ShsmGprHelper::u32(ctx, 19);
+                    uint64_t v0 = ShsmGprHelper::u64(ctx, 2);
                     float f3 = 0.0f, f2 = 0.0f, f1 = 0.0f, f0 = 0.0f;
                     std::memcpy(&f3, rdram + ((sp + 8u) & PS2_RAM_MASK), sizeof(f3));
                     std::memcpy(&f2, rdram + (sp & PS2_RAM_MASK), sizeof(f2));
@@ -1515,12 +1525,12 @@ namespace shsm
                     ctx->f[2] = f2;
                     ctx->f[3] = f3;
                     ctx->fcr31 = eq ? (ctx->fcr31 | 0x800000u) : (ctx->fcr31 & ~0x800000u);
-                    ctx->r[2].m128i_u64[0] = cont ? 1ull : 0ull;
-                    ctx->r[3].m128i_i64[0] = static_cast<int64_t>(static_cast<int32_t>(v1Ptr));
-                    ctx->r[16].m128i_i64[0] = static_cast<int64_t>(static_cast<int32_t>(s0 + 16u));
-                    ctx->r[17].m128i_i64[0] = static_cast<int64_t>(s1);
-                    ctx->r[18].m128i_u64[0] = s2;
-                    ctx->r[19].m128i_i64[0] = static_cast<int64_t>(static_cast<int32_t>(s3));
+                    ShsmGprHelper::setU64(ctx, 2, cont ? 1ull : 0ull);
+                    ShsmGprHelper::setI64(ctx, 3, static_cast<int64_t>(static_cast<int32_t>(v1Ptr)));
+                    ShsmGprHelper::setI64(ctx, 16, static_cast<int64_t>(static_cast<int32_t>(s0 + 16u)));
+                    ShsmGprHelper::setI64(ctx, 17, static_cast<int64_t>(s1));
+                    ShsmGprHelper::setU64(ctx, 18, s2);
+                    ShsmGprHelper::setI64(ctx, 19, static_cast<int64_t>(static_cast<int32_t>(s3)));
                     ctx->pc = cont ? 0x2C1340u : 0x2C13F8u;
                 });
             }

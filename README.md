@@ -52,7 +52,7 @@ The highlights below; see [FEATURES](docs/FEATURES.md) for the complete catalog 
    git clone https://github.com/Trejomonster/SHSMRe.git
    cd SHSMRe
    ```
-2. Double-click **`start-windows.bat`** (requires Visual Studio 2022 with Desktop C++, CMake 3.21+, and the [LunarG Vulkan SDK](https://vulkan.lunarg.com/sdk/home)). It builds and opens **`ShatteredMemoriesLauncher.exe`**.
+2. Double-click **`start-windows.bat`** (or open **`ShatteredMemoriesLauncher.exe`** from the latest Release ZIP). **No manual installation of Visual Studio, CMake, Git, or the Vulkan SDK is required** — if Visual Studio 2022 + Vulkan SDK are not installed, the launcher automatically downloads a portable `CMake + Ninja + llvm-mingw` toolchain into `%LOCALAPPDATA%\SHSMRe\toolchain\`.
 3. In the launcher's **Configuration** tab, select your own **`SLUS_218.99`** ISO/BIN image or extracted game folder (or drag and drop it onto the window).
 4. The launcher verifies the official SHA-256 hash, extracts the disc into local `game_data/`, recompiles `SLUS_218.99` into C++20 with `ps2_recomp`, and builds `ps2EntryRunner.exe`.
 5. Once ready, the **Play** button turns icy blue and unlocks the game.

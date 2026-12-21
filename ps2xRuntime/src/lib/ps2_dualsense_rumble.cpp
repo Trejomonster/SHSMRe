@@ -720,7 +720,10 @@ namespace ps2_host
             if (mixFmt->wFormatTag == WAVE_FORMAT_EXTENSIBLE && mixFmt->cbSize >= 22)
             {
                 const auto *ext = reinterpret_cast<const WAVEFORMATEXTENSIBLE *>(mixFmt);
-                if (IsEqualGUID(ext->SubFormat, KSDATAFORMAT_SUBTYPE_IEEE_FLOAT))
+                static constexpr GUID kShsmSubtypeIeeeFloat = {
+                    0x00000003u, 0x0000u, 0x0010u,
+                    {0x80u, 0x00u, 0x00u, 0xaau, 0x00u, 0x38u, 0x9bu, 0x71u}};
+                if (IsEqualGUID(ext->SubFormat, kShsmSubtypeIeeeFloat))
                     isFloat = true;
             }
             const UINT32 channels = mixFmt->nChannels;

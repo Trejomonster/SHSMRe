@@ -4,6 +4,12 @@ setlocal EnableExtensions
 title SHSMRe — Silent Hill: Shattered Memories PC Recomp
 cd /d "%~dp0"
 
+if exist "ShatteredMemoriesLauncher.exe" (
+    echo [OK] Launching SHSMRe Launcher...
+    start "" "ShatteredMemoriesLauncher.exe"
+    exit /b 0
+)
+
 echo ============================================================
 echo   SHSMRe — Silent Hill: Shattered Memories PC Recomp
 echo   Bring Your Own Game: SLUS_218.99 (PS2 USA)

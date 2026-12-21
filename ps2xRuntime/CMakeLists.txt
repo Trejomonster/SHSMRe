@@ -80,18 +80,16 @@ else()
 
     FetchContent_Declare(
         raylib
-        GIT_REPOSITORY "https://github.com/raysan5/raylib.git"
-        GIT_TAG "5.5" # we will migrate to 4.2.0 later, trust me it will be better
-        GIT_PROGRESS TRUE
+        URL "https://github.com/raysan5/raylib/archive/refs/tags/5.5.zip"
+        DOWNLOAD_EXTRACT_TIMESTAMP TRUE
     )
     FetchContent_MakeAvailable(raylib)
 
     if(PS2X_ENABLE_DEBUG_UI AND NOT PS2X_IS_ANDROID)
         FetchContent_Declare(
             imgui
-            GIT_REPOSITORY https://github.com/ocornut/imgui.git
-            GIT_TAG "v1.92.7-docking"
-            GIT_SHALLOW TRUE
+            URL "https://github.com/ocornut/imgui/archive/refs/tags/v1.92.7-docking.zip"
+            DOWNLOAD_EXTRACT_TIMESTAMP TRUE
         )
         FetchContent_GetProperties(imgui)
 
@@ -102,7 +100,39 @@ else()
         set(PS2X_IMGUI_SOURCE_DIR "${imgui_SOURCE_DIR}")
 
         if(WIN32 AND NOT PS2X_IS_VITA AND NOT PS2X_IS_ANDROID)
-            find_package(Vulkan REQUIRED)
+            find_package(Vulkan QUIET)
+            if(NOT Vulkan_FOUND)
+                message(STATUS "Vulkan SDK not found; fetching Vulkan-Headers and using system vulkan-1.dll")
+                FetchContent_Declare(
+                    vulkan_headers
+                    URL "https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/v1.4.304.zip"
+                    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+                )
+                FetchContent_GetProperties(vulkan_headers)
+                if(NOT vulkan_headers_POPULATED)
+                    FetchContent_Populate(vulkan_headers)
+                endif()
+
+                set(PS2X_SYS_ROOT "$ENV{SystemRoot}")
+                if(NOT PS2X_SYS_ROOT)
+                    set(PS2X_SYS_ROOT "C:/Windows")
+                endif()
+                file(TO_CMAKE_PATH "${PS2X_SYS_ROOT}/System32/vulkan-1.dll" PS2X_SYSTEM_VULKAN_DLL)
+
+                if(MINGW AND EXISTS "${PS2X_SYSTEM_VULKAN_DLL}")
+                    if(NOT TARGET Vulkan::Vulkan)
+                        add_library(Vulkan::Vulkan INTERFACE IMPORTED)
+                        set_target_properties(Vulkan::Vulkan PROPERTIES
+                            INTERFACE_INCLUDE_DIRECTORIES "${vulkan_headers_SOURCE_DIR}/include"
+                            INTERFACE_LINK_LIBRARIES "${PS2X_SYSTEM_VULKAN_DLL}"
+                        )
+                    endif()
+                else()
+                    message(FATAL_ERROR
+                        "Vulkan SDK was not found. Install the LunarG Vulkan SDK (https://vulkan.lunarg.com/sdk/home) "
+                        "or build with the portable llvm-mingw/Ninja toolchain.")
+                endif()
+            endif()
             add_library(imgui STATIC
                 "${PS2X_IMGUI_SOURCE_DIR}/imgui.cpp"
                 "${PS2X_IMGUI_SOURCE_DIR}/imgui_draw.cpp"
@@ -261,6 +291,11 @@ else()
 
     if(WIN32 AND NOT PS2X_IS_ANDROID)
         target_link_libraries(ps2_host_backend INTERFACE Vulkan::Vulkan hid setupapi)
+        if(MINGW)
+            target_link_libraries(ps2_host_backend INTERFACE
+                winmm ole32 oleaut32 uuid gdi32 user32 shell32 advapi32 bcrypt ws2_32 secur32
+            )
+        endif()
         target_include_directories(ps2_host_backend INTERFACE
             "${raylib_SOURCE_DIR}/src/external/glfw/include"
         )
@@ -633,6 +668,23 @@ if(MSVC)
         $<$<CONFIG:Release>:/RELEASE>
         $<$<CONFIG:Release>:/BREPRO>
         $<$<CONFIG:Release>:/PDBALTPATH:%_PDB%>
+    )
+elseif(MINGW AND WIN32)
+    target_sources(ps2EntryRunner PRIVATE
+        src/runner_app.rc
+        src/runner_app.manifest
+    )
+    target_compile_options(ps2_runtime PRIVATE
+        -Wno-attributes -Wno-deprecated-declarations -Wno-ignored-attributes
+        $<$<CONFIG:Release>:-O2 -mavx2 -DNDEBUG>
+    )
+    target_compile_options(ps2EntryRunner PRIVATE
+        -Wno-attributes -Wno-deprecated-declarations -Wno-ignored-attributes
+        $<$<CONFIG:Release>:-O2 -mavx2 -DNDEBUG>
+    )
+    target_link_options(ps2EntryRunner PRIVATE
+        -Wl,--allow-multiple-definition
+        -Wl,--stack,16777216
     )
 endif()
 

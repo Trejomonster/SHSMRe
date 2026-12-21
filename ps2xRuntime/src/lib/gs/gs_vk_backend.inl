@@ -860,7 +860,7 @@ namespace ps2_vk
             if (state.prim.tme && (isFourBitPsm(tex0.psm) || isEightBitPsm(tex0.psm)))
             {
                 PalCacheKey key{m_clutGen, tex0.psm, tex0.cpsm, tex0.csm, tex0.csa,
-                                state.texa.ta0, state.texa.ta1, state.texa.aem ? 1u : 0u};
+                                state.texa.ta0, state.texa.ta1, static_cast<uint8_t>(state.texa.aem ? 1u : 0u)};
                 if (m_lastPalOffset != UINT32_MAX && std::memcmp(&key, &m_lastPalCacheKey, sizeof(key)) == 0)
                 {
                     palOffset = m_lastPalOffset;

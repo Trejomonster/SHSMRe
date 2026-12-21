@@ -62,6 +62,125 @@ namespace pipeline
             if (emit) emit(os.str());
         }
 
+        std::string toForwardSlashes(std::string s)
+        {
+            std::replace(s.begin(), s.end(), '\\', '/');
+            return s;
+        }
+
+        std::filesystem::path getLocalAppDataDir()
+        {
+            wchar_t buf[32768]{};
+            const DWORD len = GetEnvironmentVariableW(L"LOCALAPPDATA", buf, 32768);
+            if (len > 0 && len < 32768)
+                return std::filesystem::path(buf);
+            return std::filesystem::temp_directory_path();
+        }
+
+        bool hasUsableVs2022AndVulkan()
+        {
+            std::error_code ec;
+            const bool hasVs =
+                std::filesystem::exists("C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\MSBuild.exe", ec) ||
+                std::filesystem::exists("C:\\Program Files\\Microsoft Visual Studio\\2022\\Professional\\MSBuild\\Current\\Bin\\MSBuild.exe", ec) ||
+                std::filesystem::exists("C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\MSBuild\\Current\\Bin\\MSBuild.exe", ec) ||
+                std::filesystem::exists("C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\MSBuild\\Current\\Bin\\MSBuild.exe", ec);
+            if (!hasVs)
+                return false;
+
+            wchar_t vkBuf[4096]{};
+            const DWORD vkLen = GetEnvironmentVariableW(L"VULKAN_SDK", vkBuf, 4096);
+            const bool hasVulkan = (vkLen > 0 && vkLen < 4096 && std::filesystem::exists(std::filesystem::path(vkBuf) / "Lib" / "vulkan-1.lib", ec));
+            return hasVulkan && !findCmakeExecutable().empty();
+        }
+
+        struct PortableToolchain
+        {
+            std::filesystem::path cmakeExe;
+            std::filesystem::path ninjaExe;
+            std::filesystem::path mingwBinDir;
+            std::filesystem::path clangExe;
+            std::filesystem::path clangxxExe;
+            std::filesystem::path windresExe;
+        };
+
+        int runProcessCapture(const std::string &cmdLineUtf8,
+                              const std::filesystem::path &workDir,
+                              const std::atomic<bool> &cancelFlag,
+                              const EventCallback &emit);
+
+        bool downloadAndExtractTool(const std::filesystem::path &tcRoot,
+                                    const char *name,
+                                    const char *url,
+                                    const std::filesystem::path &checkFile,
+                                    double progressPct,
+                                    const std::atomic<bool> &cancelFlag,
+                                    const EventCallback &emit)
+        {
+            std::error_code ec;
+            if (std::filesystem::exists(checkFile, ec))
+                return true;
+
+            const std::filesystem::path zipPath = tcRoot / (std::string(name) + ".zip");
+            const std::filesystem::path destDir = tcRoot / name;
+            std::filesystem::create_directories(tcRoot, ec);
+            std::filesystem::remove(zipPath, ec);
+
+            emitProgress(emit, "build", progressPct, std::string("Descargando ") + name + " portatil...", "Sin necesidad de instalar Visual Studio");
+            emitLog(emit, std::string("[TOOLCHAIN] Descargando ") + name + "...");
+            const std::string dlCmd = "curl.exe -fL --retry 3 --connect-timeout 20 -sS -o \"" +
+                                      pathu::toUtf8(zipPath) + "\" \"" + url + "\"";
+            if (runProcessCapture(dlCmd, tcRoot, cancelFlag, emit) != 0 || !std::filesystem::exists(zipPath, ec))
+            {
+                std::filesystem::remove(zipPath, ec);
+                return false;
+            }
+
+            emitProgress(emit, "build", progressPct + 3.0, std::string("Extrayendo ") + name + "...", "Cache local en %LOCALAPPDATA%\\SHSMRe\\toolchain");
+            emitLog(emit, std::string("[TOOLCHAIN] Extrayendo ") + name + "...");
+            std::filesystem::create_directories(destDir, ec);
+            const std::string exCmd = "tar.exe -xf \"" + pathu::toUtf8(zipPath) + "\" -C \"" + pathu::toUtf8(destDir) + "\"";
+            const int exRc = runProcessCapture(exCmd, tcRoot, cancelFlag, emit);
+            std::filesystem::remove(zipPath, ec);
+            return exRc == 0 && std::filesystem::exists(checkFile, ec);
+        }
+
+        bool ensurePortableToolchain(PortableToolchain &out,
+                                     const std::atomic<bool> &cancelFlag,
+                                     const EventCallback &emit)
+        {
+            const std::filesystem::path tcRoot = getLocalAppDataDir() / "SHSMRe" / "toolchain";
+            out.cmakeExe    = tcRoot / "cmake" / "cmake-3.31.6-windows-x86_64" / "bin" / "cmake.exe";
+            out.ninjaExe    = tcRoot / "ninja" / "ninja.exe";
+            out.mingwBinDir = tcRoot / "llvm-mingw" / "llvm-mingw-20261215-ucrt-x86_64" / "bin";
+            out.clangExe    = out.mingwBinDir / "clang.exe";
+            out.clangxxExe  = out.mingwBinDir / "clang++.exe";
+            out.windresExe  = out.mingwBinDir / "llvm-windres.exe";
+
+            if (!downloadAndExtractTool(tcRoot, "cmake",
+                    "https://github.com/Kitware/CMake/releases/download/v3.31.6/cmake-3.31.6-windows-x86_64.zip",
+                    out.cmakeExe, 3.0, cancelFlag, emit))
+            {
+                emitLog(emit, "[ERROR] No se pudo descargar CMake portatil.");
+                return false;
+            }
+            if (!downloadAndExtractTool(tcRoot, "ninja",
+                    "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-win.zip",
+                    out.ninjaExe, 8.0, cancelFlag, emit))
+            {
+                emitLog(emit, "[ERROR] No se pudo descargar Ninja portatil.");
+                return false;
+            }
+            if (!downloadAndExtractTool(tcRoot, "llvm-mingw",
+                    "https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/llvm-mingw-20261215-ucrt-x86_64.zip",
+                    out.clangxxExe, 12.0, cancelFlag, emit))
+            {
+                emitLog(emit, "[ERROR] No se pudo descargar llvm-mingw portatil (compilador Clang C++20).");
+                return false;
+            }
+            return true;
+        }
+
         std::string replaceAll(std::string s, const std::string &from, const std::string &to)
         {
             size_t pos = 0u;
@@ -292,42 +411,117 @@ namespace pipeline
                     return;
                 }
 
-                const std::string cmakeExe = findCmakeExecutable();
-                if (cmakeExe.empty())
+                const bool useVs2022 = hasUsableVs2022AndVulkan();
+                std::string cmakeExe;
+                PortableToolchain pt{};
+                std::filesystem::path buildDir;
+                std::wstring prevPathEnv;
+                bool modifiedPath = false;
+
+                auto restorePathEnv = [&]() {
+                    if (modifiedPath)
+                    {
+                        SetEnvironmentVariableW(L"PATH", prevPathEnv.empty() ? nullptr : prevPathEnv.c_str());
+                        modifiedPath = false;
+                    }
+                };
+
+                if (useVs2022)
                 {
-                    const std::string msg = "CMake no encontrado en el sistema para compilar el port.";
-                    emitLog(emit, "[ERROR] " + msg);
-                    emitDone(emit, false, msg, "", vr.elfSha256, vr.sourceKind);
-                    return;
+                    cmakeExe = findCmakeExecutable();
+                    buildDir = paths.repoRoot / "out" / "build";
+                    emitLog(emit, "[TOOLCHAIN] Visual Studio 2022 + Vulkan SDK detectados.");
+                }
+                else
+                {
+                    emitLog(emit, "[TOOLCHAIN] No se detecto Visual Studio 2022 + Vulkan SDK; usando toolchain portatil automatico (CMake + Ninja + llvm-mingw).");
+                    if (!ensurePortableToolchain(pt, cancelFlag, emit))
+                    {
+                        emitDone(emit, false, "No se pudo descargar la toolchain portatil (revisa tu conexion a internet).", "", vr.elfSha256, vr.sourceKind);
+                        return;
+                    }
+                    cmakeExe = pathu::toUtf8(pt.cmakeExe);
+                    buildDir = paths.repoRoot / "out" / "build-mingw";
+
+                    wchar_t curPath[32768]{};
+                    const DWORD curLen = GetEnvironmentVariableW(L"PATH", curPath, 32768);
+                    if (curLen > 0 && curLen < 32768)
+                        prevPathEnv.assign(curPath, curLen);
+                    std::wstring newPath = pt.mingwBinDir.wstring() + L";" + pt.ninjaExe.parent_path().wstring() +
+                                           L";" + pt.cmakeExe.parent_path().wstring() + L";" + prevPathEnv;
+                    SetEnvironmentVariableW(L"PATH", newPath.c_str());
+                    modifiedPath = true;
                 }
 
-                const std::filesystem::path buildDir = paths.repoRoot / "out" / "build";
-                if (!std::filesystem::exists(buildDir / "CMakeCache.txt", ec))
+                // Prefer pre-bundled open-source ps2_recomp.exe (tools/ps2_recomp.exe) to avoid building it from scratch.
+                std::filesystem::path recompExe;
+                const std::filesystem::path recompCandidates[] = {
+                    paths.repoRoot / "tools" / "ps2_recomp.exe",
+                    paths.exeDir / "tools" / "ps2_recomp.exe",
+                    buildDir / "ps2xRecomp" / "Release" / "ps2_recomp.exe",
+                    paths.repoRoot / "out" / "build" / "ps2xRecomp" / "Release" / "ps2_recomp.exe",
+                };
+                for (const auto &cand : recompCandidates)
                 {
-                    emitProgress(emit, "recomp", 10.0, "Configurando proyecto CMake...", "Visual Studio 17 2022 x64");
-                    const std::string cfgCmd = "\"" + cmakeExe + "\" -S \"" + pathu::toUtf8(paths.repoRoot) +
-                                               "\" -B \"" + pathu::toUtf8(buildDir) + "\" -G \"Visual Studio 17 2022\" -A x64";
-                    emitLog(emit, "> " + cfgCmd);
-                    if (runProcessCapture(cfgCmd, paths.repoRoot, cancelFlag, emit) != 0)
+                    if (std::filesystem::exists(cand, ec))
                     {
-                        emitDone(emit, false, "Error al configurar CMake.", "", vr.elfSha256, vr.sourceKind);
-                        return;
+                        recompExe = cand;
+                        break;
                     }
                 }
 
-                std::filesystem::path recompExe = buildDir / "ps2xRecomp" / "Release" / "ps2_recomp.exe";
-                if (!std::filesystem::exists(recompExe, ec))
+                if (recompExe.empty())
                 {
-                    emitProgress(emit, "recomp", 25.0, "Compilando herramienta ps2_recomp...", "Release x64");
-                    const std::string buildRecompCmd = "\"" + cmakeExe + "\" --build \"" + pathu::toUtf8(buildDir) +
-                                                       "\" --config Release --target ps2_recomp -- /m";
-                    emitLog(emit, "> " + buildRecompCmd);
-                    if (runProcessCapture(buildRecompCmd, paths.repoRoot, cancelFlag, emit) != 0 ||
-                        !std::filesystem::exists(recompExe, ec))
+                    if (!std::filesystem::exists(buildDir / "CMakeCache.txt", ec))
                     {
-                        emitDone(emit, false, "No se pudo compilar ps2_recomp.exe.", "", vr.elfSha256, vr.sourceKind);
-                        return;
+                        emitProgress(emit, "recomp", 10.0, "Configurando proyecto CMake...", useVs2022 ? "Visual Studio 17 2022 x64" : "Ninja + llvm-mingw");
+                        std::string cfgCmd;
+                        if (useVs2022)
+                        {
+                            cfgCmd = "\"" + cmakeExe + "\" -S \"" + toForwardSlashes(pathu::toUtf8(paths.repoRoot)) +
+                                     "\" -B \"" + toForwardSlashes(pathu::toUtf8(buildDir)) + "\" -G \"Visual Studio 17 2022\" -A x64";
+                        }
+                        else
+                        {
+                            cfgCmd = "\"" + cmakeExe + "\" -S \"" + toForwardSlashes(pathu::toUtf8(paths.repoRoot)) +
+                                     "\" -B \"" + toForwardSlashes(pathu::toUtf8(buildDir)) + "\" -G Ninja"
+                                     " -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5"
+                                     " -DCMAKE_C_COMPILER=\"" + toForwardSlashes(pathu::toUtf8(pt.clangExe)) + "\""
+                                     " -DCMAKE_CXX_COMPILER=\"" + toForwardSlashes(pathu::toUtf8(pt.clangxxExe)) + "\""
+                                     " -DCMAKE_RC_COMPILER=\"" + toForwardSlashes(pathu::toUtf8(pt.windresExe)) + "\""
+                                     " -DCMAKE_MAKE_PROGRAM=\"" + toForwardSlashes(pathu::toUtf8(pt.ninjaExe)) + "\""
+                                     " -DPS2X_BUILD_ANALYZER=OFF -DPS2X_BUILD_TEST=OFF -DPS2X_BUILD_STUDIO=OFF";
+                        }
+                        emitLog(emit, "> " + cfgCmd);
+                        if (runProcessCapture(cfgCmd, paths.repoRoot, cancelFlag, emit) != 0)
+                        {
+                            restorePathEnv();
+                            emitDone(emit, false, "Error al configurar CMake.", "", vr.elfSha256, vr.sourceKind);
+                            return;
+                        }
                     }
+
+                    recompExe = useVs2022 ? (buildDir / "ps2xRecomp" / "Release" / "ps2_recomp.exe")
+                                          : (buildDir / "ps2xRecomp" / "ps2_recomp.exe");
+                    if (!std::filesystem::exists(recompExe, ec))
+                    {
+                        emitProgress(emit, "recomp", 25.0, "Compilando herramienta ps2_recomp...", "Release x64");
+                        const std::string buildRecompCmd = useVs2022
+                            ? ("\"" + cmakeExe + "\" --build \"" + pathu::toUtf8(buildDir) + "\" --config Release --target ps2_recomp -- /m")
+                            : ("\"" + cmakeExe + "\" --build \"" + pathu::toUtf8(buildDir) + "\" --target ps2_recomp");
+                        emitLog(emit, "> " + buildRecompCmd);
+                        if (runProcessCapture(buildRecompCmd, paths.repoRoot, cancelFlag, emit) != 0 ||
+                            !std::filesystem::exists(recompExe, ec))
+                        {
+                            restorePathEnv();
+                            emitDone(emit, false, "No se pudo compilar ps2_recomp.exe.", "", vr.elfSha256, vr.sourceKind);
+                            return;
+                        }
+                    }
+                }
+                else
+                {
+                    emitLog(emit, "[3/4] Usando ps2_recomp.exe precompilado: " + pathu::toUtf8(recompExe));
                 }
 
                 emitProgress(emit, "recomp", 55.0, "Recompilando SLUS_218.99 a C++...", "ps2_recomp");
@@ -337,6 +531,7 @@ namespace pipeline
                 const std::filesystem::path runtimeIncDir = paths.repoRoot / "ps2xRuntime" / "include";
                 const std::filesystem::path recompOutDir = runnerSrcDir;
                 const std::filesystem::path runtimeToml = paths.runtimeDir / "recomp_config_runtime.toml";
+                std::filesystem::create_directories(paths.runtimeDir, ec);
                 std::filesystem::create_directories(runnerSrcDir, ec);
                 std::filesystem::create_directories(runtimeIncDir, ec);
 
@@ -344,12 +539,9 @@ namespace pipeline
                 if (tplIfs)
                 {
                     std::string tomlTxt((std::istreambuf_iterator<char>(tplIfs)), std::istreambuf_iterator<char>());
-                    std::string elfSlash = pathu::toUtf8(finalGameDir / "SLUS_218.99");
-                    std::replace(elfSlash.begin(), elfSlash.end(), '\\', '/');
-                    std::string outSlash = pathu::toUtf8(recompOutDir);
-                    std::replace(outSlash.begin(), outSlash.end(), '\\', '/');
-                    std::string csvSlash = pathu::toUtf8(csvPath);
-                    std::replace(csvSlash.begin(), csvSlash.end(), '\\', '/');
+                    std::string elfSlash = toForwardSlashes(pathu::toUtf8(finalGameDir / "SLUS_218.99"));
+                    std::string outSlash = toForwardSlashes(pathu::toUtf8(recompOutDir));
+                    std::string csvSlash = toForwardSlashes(pathu::toUtf8(csvPath));
 
                     tomlTxt = replaceAll(tomlTxt, "__INPUT_ELF__", elfSlash);
                     tomlTxt = replaceAll(tomlTxt, "__OUTPUT_DIR__", outSlash);
@@ -363,6 +555,7 @@ namespace pipeline
                     emitLog(emit, "> " + recompCmd);
                     if (runProcessCapture(recompCmd, paths.runtimeDir, cancelFlag, emit) != 0)
                     {
+                        restorePathEnv();
                         emitDone(emit, false, "La recompilacion estatica con ps2_recomp fallo.", "", vr.elfSha256, vr.sourceKind);
                         return;
                     }
@@ -381,28 +574,53 @@ namespace pipeline
                 }
                 emitProgress(emit, "recomp", 100.0, "Recompilacion C++ completada", "10,595 funciones procesadas");
 
-                // Re-configure CMake so file(GLOB RUNNER_SRC_FILES ...) picks up all freshly generated .cpp files.
-                emitProgress(emit, "build", 10.0, "Actualizando configuracion CMake...", "ps2EntryRunner");
-                const std::string recfgCmd = "\"" + cmakeExe + "\" -S \"" + pathu::toUtf8(paths.repoRoot) +
-                                             "\" -B \"" + pathu::toUtf8(buildDir) + "\"";
+                // Configure / re-configure CMake so file(GLOB RUNNER_SRC_FILES ...) picks up all freshly generated .cpp files.
+                emitProgress(emit, "build", 18.0, "Configurando compilacion nativa...", useVs2022 ? "Visual Studio 17 2022" : "Ninja + llvm-mingw (sin VS)");
+                std::string recfgCmd;
+                if (useVs2022)
+                {
+                    recfgCmd = "\"" + cmakeExe + "\" -S \"" + toForwardSlashes(pathu::toUtf8(paths.repoRoot)) +
+                               "\" -B \"" + toForwardSlashes(pathu::toUtf8(buildDir)) + "\" -G \"Visual Studio 17 2022\" -A x64";
+                }
+                else
+                {
+                    recfgCmd = "\"" + cmakeExe + "\" -S \"" + toForwardSlashes(pathu::toUtf8(paths.repoRoot)) +
+                               "\" -B \"" + toForwardSlashes(pathu::toUtf8(buildDir)) + "\" -G Ninja"
+                               " -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5"
+                               " -DCMAKE_C_COMPILER=\"" + toForwardSlashes(pathu::toUtf8(pt.clangExe)) + "\""
+                               " -DCMAKE_CXX_COMPILER=\"" + toForwardSlashes(pathu::toUtf8(pt.clangxxExe)) + "\""
+                               " -DCMAKE_RC_COMPILER=\"" + toForwardSlashes(pathu::toUtf8(pt.windresExe)) + "\""
+                               " -DCMAKE_MAKE_PROGRAM=\"" + toForwardSlashes(pathu::toUtf8(pt.ninjaExe)) + "\""
+                               " -DPS2X_BUILD_RECOMP=OFF -DPS2X_BUILD_ANALYZER=OFF -DPS2X_BUILD_TEST=OFF -DPS2X_BUILD_STUDIO=OFF";
+                }
                 emitLog(emit, "> " + recfgCmd);
                 if (runProcessCapture(recfgCmd, paths.repoRoot, cancelFlag, emit) != 0)
                 {
-                    emitDone(emit, false, "Error al reconfigurar CMake tras la recompilacion.", "", vr.elfSha256, vr.sourceKind);
-                    return;
+                    // Retry once after clearing stale CMakeCache.txt (e.g. from a previous mismatched generator).
+                    std::filesystem::remove(buildDir / "CMakeCache.txt", ec);
+                    if (runProcessCapture(recfgCmd, paths.repoRoot, cancelFlag, emit) != 0)
+                    {
+                        restorePathEnv();
+                        emitDone(emit, false, "Error al configurar CMake para ps2EntryRunner.", "", vr.elfSha256, vr.sourceKind);
+                        return;
+                    }
                 }
 
-                emitProgress(emit, "build", 20.0, "Compilando ejecutable nativo (Vulkan + AVX2)...", "ps2EntryRunner.exe");
-                const std::string buildRunnerCmd = "\"" + cmakeExe + "\" --build \"" + pathu::toUtf8(buildDir) +
-                                                   "\" --config Release --target ps2EntryRunner -- /m";
+                emitProgress(emit, "build", 35.0, "Compilando ejecutable nativo (Vulkan + AVX2)...", "ps2EntryRunner.exe (puede tardar varios minutos la 1ra vez)");
+                const std::string buildRunnerCmd = useVs2022
+                    ? ("\"" + cmakeExe + "\" --build \"" + pathu::toUtf8(buildDir) + "\" --config Release --target ps2EntryRunner -- /m")
+                    : ("\"" + cmakeExe + "\" --build \"" + pathu::toUtf8(buildDir) + "\" --target ps2EntryRunner");
                 emitLog(emit, "> " + buildRunnerCmd);
                 if (runProcessCapture(buildRunnerCmd, paths.repoRoot, cancelFlag, emit) != 0)
                 {
+                    restorePathEnv();
                     emitDone(emit, false, "Error compilando ps2EntryRunner.exe.", "", vr.elfSha256, vr.sourceKind);
                     return;
                 }
 
-                const std::filesystem::path builtReleaseDir = buildDir / "ps2xRuntime" / "Release";
+                const std::filesystem::path builtReleaseDir = useVs2022
+                    ? (buildDir / "ps2xRuntime" / "Release")
+                    : (buildDir / "ps2xRuntime");
                 const std::filesystem::path builtRunnerExe = builtReleaseDir / "ps2EntryRunner.exe";
                 if (std::filesystem::exists(builtRunnerExe, ec) &&
                     !std::filesystem::equivalent(builtRunnerExe, paths.runnerExe, ec))
@@ -422,6 +640,19 @@ namespace pipeline
                         }
                     }
                 }
+                if (!useVs2022)
+                {
+                    for (const char *rtDll : {"libc++.dll", "libunwind.dll", "libwinpthread-1.dll"})
+                    {
+                        const std::filesystem::path srcDll = pt.mingwBinDir / rtDll;
+                        if (std::filesystem::exists(srcDll, ec))
+                        {
+                            std::filesystem::copy_file(srcDll, paths.runtimeDir / rtDll,
+                                                       std::filesystem::copy_options::overwrite_existing, ec);
+                        }
+                    }
+                }
+                restorePathEnv();
                 emitProgress(emit, "build", 100.0, "Compilacion nativa finalizada", pathu::toUtf8(paths.runnerExe));
             }
 

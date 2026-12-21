@@ -1,11 +1,19 @@
 # Building from Source (Windows x64)
 
-## Prerequisites
+## Zero-Setup Release Package (Recommended)
+
+When you download **`SHSMRe-v0.1.0-Windows-x64.zip`** from GitHub Releases and open **`ShatteredMemoriesLauncher.exe`**, **no manual installation of Visual Studio, CMake, Git, or the Vulkan SDK is required**.
+
+- `tools/ps2_recomp.exe` (open-source static recompiler, no game code) is pre-bundled.
+- If Visual Studio 2022 + LunarG Vulkan SDK are already installed, the launcher uses them directly (`out/build/`).
+- Otherwise, the launcher automatically downloads and caches a portable **`CMake 3.31.6 + Ninja 1.13.2 + llvm-mingw (Clang C++20)`** toolchain into `%LOCALAPPDATA%\SHSMRe\toolchain\`, fetches `Vulkan-Headers` / `raylib` / `imgui` as ZIP archives (no Git required), links against Windows' system `vulkan-1.dll`, and builds `ps2EntryRunner.exe` locally from your own `SLUS_218.99` dump (`out/build-mingw/`).
+
+## Prerequisites (for Manual CLI Build)
 
 - **Windows 10 (1903+)** or **Windows 11 (64-bit)**
-- **Visual Studio 2022** with the **Desktop development with C++** workload (MSVC v143, Windows 10/11 SDK)
+- **Visual Studio 2022** with the **Desktop development with C++** workload (MSVC v143, Windows 10/11 SDK) — *or* the portable `llvm-mingw + Ninja` toolchain
 - **CMake 3.21+** available in `PATH`
-- **[LunarG Vulkan SDK](https://vulkan.lunarg.com/sdk/home)** (`VULKAN_SDK` environment variable set)
+- **[LunarG Vulkan SDK](https://vulkan.lunarg.com/sdk/home)** (`VULKAN_SDK` environment variable set) when building with MSVC
 - **Internet connection** on first configure (CMake fetches `raylib`, `imgui`, `Microsoft.Web.WebView2`, and prebuilt LGPL `FFmpeg` DLLs automatically)
 - **Your own legal PS2 USA dump** of *Silent Hill: Shattered Memories* (`SLUS_218.99`, `4,812,944` bytes, SHA-256 `1F2A60A386E4A4550E5A3E30D0BF2C2F88B4BD81D29213914855C5CA8F9AC5A2`)
 

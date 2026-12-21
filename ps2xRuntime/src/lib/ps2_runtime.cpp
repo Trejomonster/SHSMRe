@@ -1702,6 +1702,8 @@ namespace
     }
 }
 
+static std::atomic<uint32_t> g_missingLookupLogCount{0u};
+
 PS2Runtime::RecompiledFunction PS2Runtime::lookupFunction(uint32_t address)
 {
     pushDispatchPc(address);
@@ -1721,12 +1723,21 @@ PS2Runtime::RecompiledFunction PS2Runtime::lookupFunction(uint32_t address)
         return &interpretMissingR5900Function;
     }
 
-    std::cerr << "Error: No exact recompiled function for guest PC 0x" << std::hex << address
-              << " tableBase=0x" << g_ps2RecompiledFunctionTableBase
-              << " tableEnd=0x" << g_ps2RecompiledFunctionTableEnd
-              << " codeRegion=" << (m_memory.isCodeAddress(address) ? "yes" : "no")
-              << " trace=" << formatDispatchHistory()
-              << std::dec << std::endl;
+    const uint32_t logIdx = g_missingLookupLogCount.fetch_add(1u, std::memory_order_relaxed);
+    if (logIdx < 16u)
+    {
+        std::cerr << "Error: No exact recompiled function for guest PC 0x" << std::hex << address
+                  << " tableBase=0x" << g_ps2RecompiledFunctionTableBase
+                  << " tableEnd=0x" << g_ps2RecompiledFunctionTableEnd
+                  << " codeRegion=" << (m_memory.isCodeAddress(address) ? "yes" : "no")
+                  << " trace=" << formatDispatchHistory()
+                  << std::dec << std::endl;
+    }
+    else if (logIdx == 16u)
+    {
+        std::cerr << "Error: Suppressing further missing-PC dispatch logs to prevent runaway log growth."
+                  << std::endl;
+    }
 
     static RecompiledFunction missingFunction = [](uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
@@ -1737,6 +1748,10 @@ PS2Runtime::RecompiledFunction PS2Runtime::lookupFunction(uint32_t address)
                                        0u,
                                        PS2Runtime::GuestBranchKind::IndirectJump,
                                        "dispatch");
+        if (g_missingLookupLogCount.load(std::memory_order_relaxed) > 16u)
+        {
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
     };
 
     return missingFunction;
@@ -1755,6 +1770,7 @@ PS2Runtime::MissingFunctionPolicy PS2Runtime::missingFunctionPolicy() const
 void PS2Runtime::resetMissingFunctionReportOnce()
 {
     m_missingFunctionReported.store(false, std::memory_order_release);
+    g_missingLookupLogCount.store(0u, std::memory_order_relaxed);
 }
 
 void PS2Runtime::reportMissingFunction(uint8_t *rdram,

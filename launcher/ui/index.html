@@ -944,8 +944,8 @@
             </div>
 
             <div id="gateDropzone" class="dropzone">
-              <div style="font-size:12px; color:var(--text-muted);" id="gateSummary">Ninguna copia seleccionada todavía.</div>
-              <div class="path-box" id="gatePath">Arrastra aquí tu archivo .ISO o carpeta del juego...</div>
+              <div style="font-size:12px; color:var(--text-muted);" id="gateSummary" data-i18n="gate_none">Ninguna copia seleccionada todavía.</div>
+              <div class="path-box" id="gatePath" data-i18n="gate_drop">Arrastra aquí tu archivo .ISO o carpeta del juego...</div>
               <div class="btn-row">
                 <button class="btn" onclick="send({action:'pickIso'})" data-i18n="btn_pick_iso">Seleccionar ISO (.iso / .bin)</button>
                 <button class="btn" onclick="send({action:'pickFolder'})" data-i18n="btn_pick_folder">Seleccionar Carpeta</button>
@@ -967,7 +967,7 @@
                 <option value="2">1920 × 1080 (1080p)</option>
                 <option value="3">2560 × 1440 (1440p)</option>
                 <option value="4">3840 × 2160 (4K)</option>
-                <option value="5" data-i18n="opt_auto_mon">AUTO (Monitor)</option>
+                <option value="5" class="opt-auto-res" data-i18n="opt_auto_mon">AUTO (Monitor)</option>
               </select>
             </div>
 
@@ -1040,7 +1040,7 @@
               <option value="2">1920 × 1080</option>
               <option value="3">2560 × 1440</option>
               <option value="4">3840 × 2160 (4K)</option>
-              <option value="5" data-i18n="opt_auto_mon">AUTO (Monitor)</option>
+              <option value="5" class="opt-auto-res" data-i18n="opt_auto_mon">AUTO (Monitor)</option>
             </select>
           </div>
           <div class="setting-row">
@@ -1495,7 +1495,22 @@ const I18N = {
     ctrl_card_title: "Controles y Calidad de Vida",
     lbl_mouse_look: "Cámara / Linterna con Ratón", hlp_mouse_look: "Mueve el ratón para apuntar la linterna y girar la cámara",
     lbl_mouse_sens: "Sensibilidad del Ratón (1–10)", lbl_mouse_inv: "Invertir Eje Y del Ratón",
-    lbl_skip_intro: "Saltar Logos de Inicio", hlp_skip_intro: "Avanza automáticamente las pantallas de Konami y Climax al iniciar"
+    lbl_skip_intro: "Saltar Logos de Inicio", hlp_skip_intro: "Avanza automáticamente las pantallas de Konami y Climax al iniciar",
+    auto_mon_res: "AUTO (Monitor: {w}×{h})",
+    ctrl_kicker: "TECLADO, RATÓN Y CALIDAD DE VIDA",
+    ctrl_page_title: "Controles",
+    ctrl_page_desc: "La cámara y los iconos cambian automáticamente según uses Teclado+Ratón o DualSense. Haz clic en cualquier acción para reasignarla.",
+    btn_reset_ctrl: "Restablecer Controles",
+    ctrl_mouse_card: "Ratón y General",
+    ctrl_binds_card: "Asignación de Teclas (Teclado y Ratón)",
+    ctrl_binds_sub: "Haz clic en un botón para capturar una nueva tecla o clic de ratón (Esc cancela).",
+    press_key: "Pulsa tecla...",
+    kb_move_up: "Avanzar", kb_move_down: "Retroceder", kb_move_left: "Izquierda", kb_move_right: "Derecha",
+    kb_sprint: "Correr / Sprint", kb_slow_walk: "Caminar Lento", kb_interact: "Interactuar / Puerta",
+    kb_interact_alt: "Interactuar (Alt)", kb_interact_alt2: "Interactuar (Alt 2)",
+    kb_flashlight: "Linterna", kb_look_behind: "Mirar Atrás", kb_phone: "Celular", kb_zoom: "Zoom (Mantener)",
+    kb_phone_up: "Celular Arriba", kb_phone_down: "Celular Abajo", kb_phone_left: "Celular Izq.", kb_phone_right: "Celular Der.",
+    kb_pause: "Menú Pausa", kb_cancel: "Cancelar / Atrás"
   },
   en: {
     brand_sub: "Native Edition · SLUS_218.99",
@@ -1590,7 +1605,22 @@ const I18N = {
     ctrl_card_title: "Controls & Quality of Life",
     lbl_mouse_look: "Mouse Look (Camera / Flashlight)", hlp_mouse_look: "Use mouse movement to aim flashlight and rotate camera",
     lbl_mouse_sens: "Mouse Sensitivity (1–10)", lbl_mouse_inv: "Invert Mouse Y-Axis",
-    lbl_skip_intro: "Skip Intro Logos", hlp_skip_intro: "Automatically skips Konami & Climax intro screens on boot"
+    lbl_skip_intro: "Skip Intro Logos", hlp_skip_intro: "Automatically skips Konami & Climax intro screens on boot",
+    auto_mon_res: "AUTO (Monitor: {w}×{h})",
+    ctrl_kicker: "KEYBOARD, MOUSE & QUALITY OF LIFE",
+    ctrl_page_title: "Controls",
+    ctrl_page_desc: "Camera and button prompts automatically switch between Keyboard+Mouse and DualSense. Click any action to rebind it.",
+    btn_reset_ctrl: "Reset Controls",
+    ctrl_mouse_card: "Mouse & General",
+    ctrl_binds_card: "Key Bindings (Keyboard & Mouse)",
+    ctrl_binds_sub: "Click a button to capture a new key or mouse click (Esc cancels).",
+    press_key: "Press key...",
+    kb_move_up: "Move Forward", kb_move_down: "Move Back", kb_move_left: "Move Left", kb_move_right: "Move Right",
+    kb_sprint: "Run / Sprint", kb_slow_walk: "Slow Walk", kb_interact: "Interact / Door",
+    kb_interact_alt: "Interact (Alt)", kb_interact_alt2: "Interact (Alt 2)",
+    kb_flashlight: "Flashlight", kb_look_behind: "Look Behind", kb_phone: "Cell Phone", kb_zoom: "Zoom (Hold)",
+    kb_phone_up: "Phone Up", kb_phone_down: "Phone Down", kb_phone_left: "Phone Left", kb_phone_right: "Phone Right",
+    kb_pause: "Pause Menu", kb_cancel: "Cancel / Back"
   },
   pt: {
     brand_sub: "Edição Nativa · SLUS_218.99",
@@ -1685,7 +1715,22 @@ const I18N = {
     ctrl_card_title: "Controles e Qualidade de Vida",
     lbl_mouse_look: "Câmera / Lanterna com Mouse", hlp_mouse_look: "Mova o mouse para mirar a lanterna e girar a câmera",
     lbl_mouse_sens: "Sensibilidade do Mouse (1–10)", lbl_mouse_inv: "Inverter Eixo Y do Mouse",
-    lbl_skip_intro: "Pular Logos Iniciais", hlp_skip_intro: "Avança automaticamente as telas da Konami e Climax ao abrir"
+    lbl_skip_intro: "Pular Logos Iniciais", hlp_skip_intro: "Avança automaticamente as telas da Konami e Climax ao abrir",
+    auto_mon_res: "AUTO (Monitor: {w}×{h})",
+    ctrl_kicker: "TECLADO, MOUSE E QUALIDADE DE VIDA",
+    ctrl_page_title: "Controles",
+    ctrl_page_desc: "A câmera e os ícones mudam automaticamente entre Teclado+Mouse e DualSense. Clique em qualquer ação para reatribuí-la.",
+    btn_reset_ctrl: "Restaurar Controles",
+    ctrl_mouse_card: "Mouse e Geral",
+    ctrl_binds_card: "Atalhos de Teclas (Teclado e Mouse)",
+    ctrl_binds_sub: "Clique em um botão para capturar uma nova tecla ou clique do mouse (Esc cancela).",
+    press_key: "Pressione tecla...",
+    kb_move_up: "Avançar", kb_move_down: "Recuar", kb_move_left: "Esquerda", kb_move_right: "Direita",
+    kb_sprint: "Correr / Sprint", kb_slow_walk: "Andar Devagar", kb_interact: "Interagir / Porta",
+    kb_interact_alt: "Interagir (Alt)", kb_interact_alt2: "Interagir (Alt 2)",
+    kb_flashlight: "Lanterna", kb_look_behind: "Olhar para Trás", kb_phone: "Celular", kb_zoom: "Zoom (Segurar)",
+    kb_phone_up: "Celular Cima", kb_phone_down: "Celular Baixo", kb_phone_left: "Celular Esq.", kb_phone_right: "Celular Dir.",
+    kb_pause: "Menu de Pausa", kb_cancel: "Cancelar / Voltar"
   },
   fr: {
     brand_sub: "Édition Native · SLUS_218.99",
@@ -1780,7 +1825,22 @@ const I18N = {
     ctrl_card_title: "Contrôles et Confort",
     lbl_mouse_look: "Caméra / Lampe à la Souris", hlp_mouse_look: "Utilise la souris pour orienter la lampe et la caméra",
     lbl_mouse_sens: "Sensibilité Souris (1–10)", lbl_mouse_inv: "Inverser l'Axe Y Souris",
-    lbl_skip_intro: "Passer les Logos d'Intro", hlp_skip_intro: "Passe automatiquement les écrans Konami et Climax"
+    lbl_skip_intro: "Passer les Logos d'Intro", hlp_skip_intro: "Passe automatiquement les écrans Konami et Climax",
+    auto_mon_res: "AUTO (Écran : {w}×{h})",
+    ctrl_kicker: "CLAVIER, SOURIS ET CONFORT DE JEU",
+    ctrl_page_title: "Contrôles",
+    ctrl_page_desc: "La caméra et les icônes basculent automatiquement entre Clavier+Souris et DualSense. Cliquez sur une action pour la modifier.",
+    btn_reset_ctrl: "Réinitialiser les Contrôles",
+    ctrl_mouse_card: "Souris et Général",
+    ctrl_binds_card: "Raccourcis Clavier et Souris",
+    ctrl_binds_sub: "Cliquez sur un bouton pour assigner une touche ou un clic souris (Échap annule).",
+    press_key: "Appuyez...",
+    kb_move_up: "Avancer", kb_move_down: "Reculer", kb_move_left: "Gauche", kb_move_right: "Droite",
+    kb_sprint: "Courir / Sprint", kb_slow_walk: "Marche Lente", kb_interact: "Interagir / Porte",
+    kb_interact_alt: "Interagir (Alt)", kb_interact_alt2: "Interagir (Alt 2)",
+    kb_flashlight: "Lampe Torche", kb_look_behind: "Regarder Derrière", kb_phone: "Téléphone", kb_zoom: "Zoom (Maintenir)",
+    kb_phone_up: "Tél. Haut", kb_phone_down: "Tél. Bas", kb_phone_left: "Tél. Gauche", kb_phone_right: "Tél. Droite",
+    kb_pause: "Menu Pause", kb_cancel: "Annuler / Retour"
   },
   de: {
     brand_sub: "Native Edition · SLUS_218.99",
@@ -1875,7 +1935,22 @@ const I18N = {
     ctrl_card_title: "Steuerung & Komfort",
     lbl_mouse_look: "Maus-Kamera / Taschenlampe", hlp_mouse_look: "Bewege die Maus zum Zielen der Taschenlampe und Kamera",
     lbl_mouse_sens: "Mausempfindlichkeit (1–10)", lbl_mouse_inv: "Maus Y-Achse invertieren",
-    lbl_skip_intro: "Intro-Logos überspringen", hlp_skip_intro: "Überspringt Konami- & Climax-Logos beim Start automatisch"
+    lbl_skip_intro: "Intro-Logos überspringen", hlp_skip_intro: "Überspringt Konami- & Climax-Logos beim Start automatisch",
+    auto_mon_res: "AUTO (Monitor: {w}×{h})",
+    ctrl_kicker: "TASTATUR, MAUS & KOMFORT",
+    ctrl_page_title: "Steuerung",
+    ctrl_page_desc: "Kamera und Tastensymbole wechseln automatisch zwischen Tastatur+Maus und DualSense. Klicke auf eine Aktion, um sie neu zu belegen.",
+    btn_reset_ctrl: "Steuerung zurücksetzen",
+    ctrl_mouse_card: "Maus & Allgemein",
+    ctrl_binds_card: "Tastenbelegung (Tastatur & Maus)",
+    ctrl_binds_sub: "Klicke auf eine Schaltfläche, um eine neue Taste oder Maustaste festzulegen (Esc bricht ab).",
+    press_key: "Taste drücken...",
+    kb_move_up: "Vorwärts", kb_move_down: "Rückwärts", kb_move_left: "Links", kb_move_right: "Rechts",
+    kb_sprint: "Rennen / Sprint", kb_slow_walk: "Langsam gehen", kb_interact: "Interagieren / Tür",
+    kb_interact_alt: "Interagieren (Alt)", kb_interact_alt2: "Interagieren (Alt 2)",
+    kb_flashlight: "Taschenlampe", kb_look_behind: "Zurücksehen", kb_phone: "Handy", kb_zoom: "Zoom (Halten)",
+    kb_phone_up: "Handy Hoch", kb_phone_down: "Handy Runter", kb_phone_left: "Handy Links", kb_phone_right: "Handy Rechts",
+    kb_pause: "Pausenmenü", kb_cancel: "Abbrechen / Zurück"
   },
   ja: {
     brand_sub: "ネイティブ版 · SLUS_218.99",
@@ -1970,7 +2045,22 @@ const I18N = {
     ctrl_card_title: "操作と快適機能",
     lbl_mouse_look: "マウスカメラ / 懐中電灯操作", hlp_mouse_look: "マウス移動で懐中電灯とカメラを操作します",
     lbl_mouse_sens: "マウス感度 (1–10)", lbl_mouse_inv: "マウス Y軸反転",
-    lbl_skip_intro: "イントロロゴをスキップ", hlp_skip_intro: "起動時の Konami / Climax ロゴを自動でスキップします"
+    lbl_skip_intro: "イントロロゴをスキップ", hlp_skip_intro: "起動時の Konami / Climax ロゴを自動でスキップします",
+    auto_mon_res: "AUTO (モニター: {w}×{h})",
+    ctrl_kicker: "キーボード・マウス・快適設定",
+    ctrl_page_title: "操作設定",
+    ctrl_page_desc: "キーボード+マウスと DualSense に応じてカメラとアイコンが自動で切り替わります。各項目をクリックしてキーを変更できます。",
+    btn_reset_ctrl: "操作をリセット",
+    ctrl_mouse_card: "マウスと全般",
+    ctrl_binds_card: "キー割り当て (キーボード・マウス)",
+    ctrl_binds_sub: "ボタンをクリックして新しいキーまたはマウスボタンを入力 (Esc でキャンセル)。",
+    press_key: "キーを押してください...",
+    kb_move_up: "前進", kb_move_down: "後退", kb_move_left: "左移動", kb_move_right: "右移動",
+    kb_sprint: "走る / スプリント", kb_slow_walk: "ゆっくり歩く", kb_interact: "調べる / ドア",
+    kb_interact_alt: "調べる (Alt)", kb_interact_alt2: "調べる (Alt 2)",
+    kb_flashlight: "懐中電灯", kb_look_behind: "後ろを見る", kb_phone: "携帯電話", kb_zoom: "ズーム (長押し)",
+    kb_phone_up: "携帯 上", kb_phone_down: "携帯 下", kb_phone_left: "携帯 左", kb_phone_right: "携帯 右",
+    kb_pause: "ポーズメニュー", kb_cancel: "キャンセル / 戻る"
   }
 };
 
@@ -1980,6 +2070,558 @@ if (!I18N[currentLang]) currentLang = 'es';
 function t(key) {
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.es[key] || key;
 }
+
+let lastPipeStatusRaw = '';
+let lastPipeDetailRaw = '';
+
+const BACKEND_I18N = {
+  "Verificando copia legal de SLUS_218.99...": {
+    en: "Verifying legal copy of SLUS_218.99...",
+    pt: "Verificando cópia legal de SLUS_218.99...",
+    fr: "Vérification de la copie légale de SLUS_218.99...",
+    de: "Überprüfe legale Kopie von SLUS_218.99...",
+    ja: "SLUS_218.99 の正規コピーを検証中..."
+  },
+  "Copia SLUS_218.99 verificada": {
+    en: "SLUS_218.99 copy verified",
+    pt: "Cópia SLUS_218.99 verificada",
+    fr: "Copie SLUS_218.99 vérifiée",
+    de: "SLUS_218.99-Kopie verifiziert",
+    ja: "SLUS_218.99 のコピーを検証しました"
+  },
+  "SHA-256 oficial correcto": {
+    en: "Official SHA-256 verified",
+    pt: "SHA-256 oficial correto",
+    fr: "SHA-256 officiel vérifié",
+    de: "Offizieller SHA-256 bestätigt",
+    ja: "公式 SHA-256 一致"
+  },
+  "Operacion cancelada.": {
+    en: "Operation cancelled.",
+    pt: "Operação cancelada.",
+    fr: "Opération annulée.",
+    de: "Vorgang abgebrochen.",
+    ja: "操作がキャンセルされました。"
+  },
+  "Archivos del juego ya extraidos": {
+    en: "Game files already extracted",
+    pt: "Arquivos do jogo já extraídos",
+    fr: "Fichiers du jeu déjà extraits",
+    de: "Spieldateien bereits entpackt",
+    ja: "ゲームファイルは既に展開済みです"
+  },
+  "Indexando imagen ISO 9660...": {
+    en: "Indexing ISO 9660 image...",
+    pt: "Indexando imagem ISO 9660...",
+    fr: "Indexation de l'image ISO 9660...",
+    de: "Indiziere ISO-9660-Abbild...",
+    ja: "ISO 9660 イメージをインデックス中..."
+  },
+  "Extrayendo archivos del disco...": {
+    en: "Extracting disc files...",
+    pt: "Extraindo arquivos do disco...",
+    fr: "Extraction des fichiers du disque...",
+    de: "Entpacke Disc-Dateien...",
+    ja: "ディスクファイルを展開中..."
+  },
+  "Carpeta de juego lista": {
+    en: "Game folder ready",
+    pt: "Pasta do jogo pronta",
+    fr: "Dossier du jeu prêt",
+    de: "Spielordner bereit",
+    ja: "ゲームフォルダの準備完了"
+  },
+  "Codigo recompilado listo": {
+    en: "Recompiled code ready",
+    pt: "Código recompilado pronto",
+    fr: "Code recompilé prêt",
+    de: "Rekompilierter Code bereit",
+    ja: "再コンパイル済みコード準備完了"
+  },
+  "Parches + mejoras nativas activos": {
+    en: "Native patches & enhancements active",
+    pt: "Patches e melhorias nativas ativos",
+    fr: "Patchs et améliorations natifs actifs",
+    de: "Native Patches & Verbesserungen aktiv",
+    ja: "ネイティブパッチ・拡張機能が有効"
+  },
+  "Ejecutable Vulkan/MSVC listo": {
+    en: "Native Vulkan executable ready",
+    pt: "Executável nativo Vulkan pronto",
+    fr: "Exécutable natif Vulkan prêt",
+    de: "Natives Vulkan-Programm bereit",
+    ja: "ネイティブ Vulkan 実行ファイル準備完了"
+  },
+  "No se encontro ps2EntryRunner.exe ni el codigo fuente para recompilar.": {
+    en: "Could not find ps2EntryRunner.exe or source code to recompile.",
+    pt: "Não foi encontrado ps2EntryRunner.exe nem o código-fonte para recompilar.",
+    fr: "Impossible de trouver ps2EntryRunner.exe ou le code source à recompiler.",
+    de: "ps2EntryRunner.exe oder Quellcode zum Rekompilieren nicht gefunden.",
+    ja: "ps2EntryRunner.exe または再コンパイル用ソースが見つかりません。"
+  },
+  "No se pudo descargar la toolchain portatil (revisa tu conexion a internet).": {
+    en: "Failed to download the portable toolchain (check your internet connection).",
+    pt: "Não foi possível baixar a toolchain portátil (verifique sua conexão).",
+    fr: "Impossible de télécharger la chaîne d'outils portable (vérifiez votre connexion).",
+    de: "Portable Toolchain konnte nicht heruntergeladen werden (Internetverbindung prüfen).",
+    ja: "ポータブルツールチェーンのダウンロードに失敗しました (接続を確認してください)。"
+  },
+  "Sin necesidad de instalar Visual Studio": {
+    en: "No Visual Studio installation required",
+    pt: "Sem necessidade de instalar o Visual Studio",
+    fr: "Aucune installation de Visual Studio requise",
+    de: "Keine Visual-Studio-Installation erforderlich",
+    ja: "Visual Studio のインストール不要"
+  },
+  "Configurando proyecto CMake...": {
+    en: "Configuring CMake project...",
+    pt: "Configurando projeto CMake...",
+    fr: "Configuration du projet CMake...",
+    de: "Konfiguriere CMake-Projekt...",
+    ja: "CMake プロジェクトを構成中..."
+  },
+  "Error al configurar CMake.": {
+    en: "Failed to configure CMake.",
+    pt: "Erro ao configurar o CMake.",
+    fr: "Erreur lors de la configuration de CMake.",
+    de: "Fehler beim Konfigurieren von CMake.",
+    ja: "CMake の構成に失敗しました。"
+  },
+  "Compilando herramienta ps2_recomp...": {
+    en: "Building ps2_recomp tool...",
+    pt: "Compilando ferramenta ps2_recomp...",
+    fr: "Compilation de l'outil ps2_recomp...",
+    de: "Kompiliere Werkzeug ps2_recomp...",
+    ja: "ps2_recomp ツールをビルド中..."
+  },
+  "No se pudo compilar ps2_recomp.exe.": {
+    en: "Failed to build ps2_recomp.exe.",
+    pt: "Não foi possível compilar ps2_recomp.exe.",
+    fr: "Impossible de compiler ps2_recomp.exe.",
+    de: "ps2_recomp.exe konnte nicht kompiliert werden.",
+    ja: "ps2_recomp.exe のビルドに失敗しました。"
+  },
+  "Recompilando SLUS_218.99 a C++...": {
+    en: "Recompiling SLUS_218.99 to C++...",
+    pt: "Recompilando SLUS_218.99 para C++...",
+    fr: "Recompilation de SLUS_218.99 en C++...",
+    de: "Rekompiliere SLUS_218.99 nach C++...",
+    ja: "SLUS_218.99 を C++ に再コンパイル中..."
+  },
+  "La recompilacion estatica con ps2_recomp fallo.": {
+    en: "Static recompilation with ps2_recomp failed.",
+    pt: "A recompilação estática com ps2_recomp falhou.",
+    fr: "La recompilation statique avec ps2_recomp a échoué.",
+    de: "Statische Rekompilierung mit ps2_recomp fehlgeschlagen.",
+    ja: "ps2_recomp による静的再コンパイルに失敗しました。"
+  },
+  "Recompilacion C++ completada": {
+    en: "C++ recompilation completed",
+    pt: "Recompilação C++ concluída",
+    fr: "Recompilation C++ terminée",
+    de: "C++-Rekompilierung abgeschlossen",
+    ja: "C++ 再コンパイル完了"
+  },
+  "10,595 funciones procesadas": {
+    en: "All game functions processed",
+    pt: "Funções do jogo processadas",
+    fr: "Fonctions du jeu traitées",
+    de: "Alle Spielfunktionen verarbeitet",
+    ja: "ゲーム関数の処理完了"
+  },
+  "Configurando compilacion nativa...": {
+    en: "Configuring native build...",
+    pt: "Configurando compilação nativa...",
+    fr: "Configuration de la compilation native...",
+    de: "Konfiguriere nativen Build...",
+    ja: "ネイティブビルドを構成中..."
+  },
+  "Ninja + llvm-mingw (sin VS)": {
+    en: "Ninja + llvm-mingw (no VS required)",
+    pt: "Ninja + llvm-mingw (sem VS)",
+    fr: "Ninja + llvm-mingw (sans VS)",
+    de: "Ninja + llvm-mingw (ohne VS)",
+    ja: "Ninja + llvm-mingw (VS 不要)"
+  },
+  "Error al configurar CMake para ps2EntryRunner.": {
+    en: "Failed to configure CMake for ps2EntryRunner.",
+    pt: "Erro ao configurar o CMake para ps2EntryRunner.",
+    fr: "Erreur lors de la configuration CMake de ps2EntryRunner.",
+    de: "Fehler beim Konfigurieren von CMake für ps2EntryRunner.",
+    ja: "ps2EntryRunner の CMake 構成に失敗しました。"
+  },
+  "Compilando ejecutable nativo (Vulkan + AVX2)...": {
+    en: "Building native executable (Vulkan + AVX2)...",
+    pt: "Compilando executável nativo (Vulkan + AVX2)...",
+    fr: "Compilation de l'exécutable natif (Vulkan + AVX2)...",
+    de: "Kompiliere natives Programm (Vulkan + AVX2)...",
+    ja: "ネイティブ実行ファイルをビルド中 (Vulkan + AVX2)..."
+  },
+  "ps2EntryRunner.exe (puede tardar varios minutos la 1ra vez)": {
+    en: "ps2EntryRunner.exe (may take several minutes the first time)",
+    pt: "ps2EntryRunner.exe (pode levar vários minutos na 1ª vez)",
+    fr: "ps2EntryRunner.exe (peut prendre plusieurs minutes la 1re fois)",
+    de: "ps2EntryRunner.exe (kann beim 1. Mal einige Minuten dauern)",
+    ja: "ps2EntryRunner.exe (初回は数分かかる場合があります)"
+  },
+  "Error compilando ps2EntryRunner.exe.": {
+    en: "Error building ps2EntryRunner.exe.",
+    pt: "Erro ao compilar ps2EntryRunner.exe.",
+    fr: "Erreur lors de la compilation de ps2EntryRunner.exe.",
+    de: "Fehler beim Kompilieren von ps2EntryRunner.exe.",
+    ja: "ps2EntryRunner.exe のビルド中にエラーが発生しました。"
+  },
+  "Compilacion nativa finalizada": {
+    en: "Native build finished",
+    pt: "Compilação nativa concluída",
+    fr: "Compilation native terminée",
+    de: "Nativer Build abgeschlossen",
+    ja: "ネイティブビルド完了"
+  },
+  "Juego verificado y listo para jugar.": {
+    en: "Game verified and ready to play.",
+    pt: "Jogo verificado e pronto para jogar.",
+    fr: "Jeu vérifié et prêt à jouer.",
+    de: "Spiel verifiziert und spielbereit.",
+    ja: "ゲームの検証が完了し、プレイ可能です。"
+  },
+  "No se encontro ps2EntryRunner.exe. Ejecuta 'Preparar y Compilar' primero.": {
+    en: "ps2EntryRunner.exe not found. Run 'Prepare Game' first.",
+    pt: "ps2EntryRunner.exe não encontrado. Execute 'Preparar Jogo' primeiro.",
+    fr: "ps2EntryRunner.exe introuvable. Lancez d'abord « Préparer le Jeu ».",
+    de: "ps2EntryRunner.exe nicht gefunden. Führe zuerst 'Spiel vorbereiten' aus.",
+    ja: "ps2EntryRunner.exe が見つかりません。先に「ゲームを準備」を実行してください。"
+  },
+  "Ajustes guardados en pc_settings.ini": {
+    en: "Settings saved to pc_settings.ini",
+    pt: "Configurações salvas em pc_settings.ini",
+    fr: "Paramètres enregistrés dans pc_settings.ini",
+    de: "Einstellungen in pc_settings.ini gespeichert",
+    ja: "設定を pc_settings.ini に保存しました"
+  },
+  "Ajustes restablecidos por defecto": {
+    en: "Settings reset to defaults",
+    pt: "Configurações restauradas para o padrão",
+    fr: "Paramètres réinitialisés par défaut",
+    de: "Einstellungen auf Standard zurückgesetzt",
+    ja: "設定をデフォルトに戻しました"
+  },
+  "El archivo aun no existe.": {
+    en: "The file does not exist yet.",
+    pt: "O arquivo ainda não existe.",
+    fr: "Le fichier n'existe pas encore.",
+    de: "Die Datei existiert noch nicht.",
+    ja: "ファイルはまだ存在しません。"
+  },
+  "Acceso directo creado en el Escritorio.": {
+    en: "Desktop shortcut created.",
+    pt: "Atalho criado na Área de Trabalho.",
+    fr: "Raccourci créé sur le Bureau.",
+    de: "Desktop-Verknüpfung erstellt.",
+    ja: "デスクトップにショートカットを作成しました。"
+  },
+  "La carpeta seleccionada no existe.": {
+    en: "The selected folder does not exist.",
+    pt: "A pasta selecionada não existe.",
+    fr: "Le dossier sélectionné n'existe pas.",
+    de: "Der ausgewählte Ordner existiert nicht.",
+    ja: "選択されたフォルダは存在しません。"
+  },
+  "El archivo seleccionado no existe.": {
+    en: "The selected file does not exist.",
+    pt: "O arquivo selecionado não existe.",
+    fr: "Le fichier sélectionné n'existe pas.",
+    de: "Die ausgewählte Datei existiert nicht.",
+    ja: "選択されたファイルは存在しません。"
+  },
+  "Imagen ISO 9660": {
+    en: "ISO 9660 Image",
+    pt: "Imagem ISO 9660",
+    fr: "Image ISO 9660",
+    de: "ISO-9660-Abbild",
+    ja: "ISO 9660 イメージ"
+  },
+  "No se encontro BOOT2 valido": {
+    en: "No valid BOOT2 entry found",
+    pt: "Nenhum BOOT2 válido encontrado",
+    fr: "Aucune entrée BOOT2 valide trouvée",
+    de: "Kein gültiger BOOT2-Eintrag gefunden",
+    ja: "有効な BOOT2 が見つかりません"
+  },
+  "Archivo SYSTEM.CNF faltante en la carpeta": {
+    en: "SYSTEM.CNF is missing in the folder",
+    pt: "Arquivo SYSTEM.CNF ausente na pasta",
+    fr: "Fichier SYSTEM.CNF manquant dans le dossier",
+    de: "SYSTEM.CNF fehlt im Ordner",
+    ja: "フォルダ内に SYSTEM.CNF がありません"
+  },
+  "Falta SYSTEM.CNF dentro de la ISO": {
+    en: "SYSTEM.CNF is missing inside the ISO",
+    pt: "SYSTEM.CNF ausente dentro da ISO",
+    fr: "SYSTEM.CNF manquant dans l'ISO",
+    de: "SYSTEM.CNF fehlt in der ISO",
+    ja: "ISO 内に SYSTEM.CNF がありません"
+  },
+  "SHA-256 oficial verificado (4.59 MB)": {
+    en: "Official SHA-256 verified (4.59 MB)",
+    pt: "SHA-256 oficial verificado (4.59 MB)",
+    fr: "SHA-256 officiel vérifié (4,59 Mo)",
+    de: "Offizieller SHA-256 bestätigt (4,59 MB)",
+    ja: "公式 SHA-256 検証済み (4.59 MB)"
+  },
+  "El archivo SLUS_218.99 no es un ELF MIPS32 valido": {
+    en: "SLUS_218.99 is not a valid MIPS32 ELF file",
+    pt: "SLUS_218.99 não é um arquivo ELF MIPS32 válido",
+    fr: "SLUS_218.99 n'est pas un fichier ELF MIPS32 valide",
+    de: "SLUS_218.99 ist keine gültige MIPS32-ELF-Datei",
+    ja: "SLUS_218.99 は有効な MIPS32 ELF ではありません"
+  },
+  "Falta el ejecutable obligatorio SLUS_218.99": {
+    en: "Required executable SLUS_218.99 is missing",
+    pt: "Executável obrigatório SLUS_218.99 ausente",
+    fr: "Exécutable requis SLUS_218.99 manquant",
+    de: "Erforderliche Datei SLUS_218.99 fehlt",
+    ja: "必須ファイル SLUS_218.99 が見つかりません"
+  },
+  "No se encontro SLUS_218.99 dentro de la ISO": {
+    en: "SLUS_218.99 not found inside the ISO",
+    pt: "SLUS_218.99 não encontrado dentro da ISO",
+    fr: "SLUS_218.99 introuvable dans l'ISO",
+    de: "SLUS_218.99 nicht in der ISO gefunden",
+    ja: "ISO 内に SLUS_218.99 が見つかりません"
+  },
+  "Presente y completo": {
+    en: "Present and complete",
+    pt: "Presente e completo",
+    fr: "Présent et complet",
+    de: "Vorhanden und vollständig",
+    ja: "存在・完全"
+  },
+  "Falta DATA.ARC o esta incompleto": {
+    en: "DATA.ARC is missing or incomplete",
+    pt: "DATA.ARC ausente ou incompleto",
+    fr: "DATA.ARC manquant ou incomplet",
+    de: "DATA.ARC fehlt oder ist unvollständig",
+    ja: "DATA.ARC がないか不完全です"
+  },
+  "Falta IGC.ARC o esta incompleto": {
+    en: "IGC.ARC is missing or incomplete",
+    pt: "IGC.ARC ausente ou incompleto",
+    fr: "IGC.ARC manquant ou incomplet",
+    de: "IGC.ARC fehlt oder ist unvollständig",
+    ja: "IGC.ARC がないか不完全です"
+  },
+  "Presente en ISO": {
+    en: "Present in ISO",
+    pt: "Presente na ISO",
+    fr: "Présent dans l'ISO",
+    de: "In ISO vorhanden",
+    ja: "ISO 内に存在"
+  },
+  "Falta DATA.ARC": {
+    en: "DATA.ARC is missing",
+    pt: "DATA.ARC ausente",
+    fr: "DATA.ARC manquant",
+    de: "DATA.ARC fehlt",
+    ja: "DATA.ARC がありません"
+  },
+  "Falta IGC.ARC": {
+    en: "IGC.ARC is missing",
+    pt: "IGC.ARC ausente",
+    fr: "IGC.ARC manquant",
+    de: "IGC.ARC fehlt",
+    ja: "IGC.ARC がありません"
+  },
+  "Modulos IOP verificados": {
+    en: "IOP modules verified",
+    pt: "Módulos IOP verificados",
+    fr: "Modules IOP vérifiés",
+    de: "IOP-Module verifiziert",
+    ja: "IOP モジュール検証済み"
+  },
+  "Falta carpeta MODULES/ o FMODEX.IRX": {
+    en: "MODULES/ folder or FMODEX.IRX is missing",
+    pt: "Pasta MODULES/ ou FMODEX.IRX ausente",
+    fr: "Dossier MODULES/ ou FMODEX.IRX manquant",
+    de: "Ordner MODULES/ oder FMODEX.IRX fehlt",
+    ja: "MODULES/ フォルダまたは FMODEX.IRX がありません"
+  },
+  "Modulos IOP presentes": {
+    en: "IOP modules present",
+    pt: "Módulos IOP presentes",
+    fr: "Modules IOP présents",
+    de: "IOP-Module vorhanden",
+    ja: "IOP モジュール確認済み"
+  },
+  "Falta MODULES/FMODEX.IRX": {
+    en: "MODULES/FMODEX.IRX is missing",
+    pt: "MODULES/FMODEX.IRX ausente",
+    fr: "MODULES/FMODEX.IRX manquant",
+    de: "MODULES/FMODEX.IRX fehlt",
+    ja: "MODULES/FMODEX.IRX がありません"
+  },
+  "Cinematicas del disco verificadas": {
+    en: "Disc cutscenes verified",
+    pt: "Cinemáticas do disco verificadas",
+    fr: "Cinématiques du disque vérifiées",
+    de: "Disc-Zwischensequenzen verifiziert",
+    ja: "ディスクムービー検証済み"
+  },
+  "Falta carpeta MOVIES/ o archivos de video": {
+    en: "MOVIES/ folder or video files are missing",
+    pt: "Pasta MOVIES/ ou arquivos de vídeo ausentes",
+    fr: "Dossier MOVIES/ ou fichiers vidéo manquants",
+    de: "Ordner MOVIES/ oder Videodateien fehlen",
+    ja: "MOVIES/ フォルダまたは動画ファイルがありません"
+  },
+  "Cinematicas presentes": {
+    en: "Cutscenes present",
+    pt: "Cinemáticas presentes",
+    fr: "Cinématiques présentes",
+    de: "Zwischensequenzen vorhanden",
+    ja: "ムービー確認済み"
+  },
+  "Falta MOVIES/INTRO": {
+    en: "MOVIES/INTRO is missing",
+    pt: "MOVIES/INTRO ausente",
+    fr: "MOVIES/INTRO manquant",
+    de: "MOVIES/INTRO fehlt",
+    ja: "MOVIES/INTRO がありません"
+  },
+  "Copia legal de Silent Hill: Shattered Memories (SLUS_218.99 USA) verificada correctamente.": {
+    en: "Legal copy of Silent Hill: Shattered Memories (SLUS_218.99 USA) verified successfully.",
+    pt: "Cópia legal de Silent Hill: Shattered Memories (SLUS_218.99 USA) verificada com sucesso.",
+    fr: "Copie légale de Silent Hill: Shattered Memories (SLUS_218.99 USA) vérifiée avec succès.",
+    de: "Legale Kopie von Silent Hill: Shattered Memories (SLUS_218.99 USA) erfolgreich verifiziert.",
+    ja: "Silent Hill: Shattered Memories (SLUS_218.99 USA) の正規コピーを正常に検証しました。"
+  },
+  "La carpeta no contiene un volcado completo y valido de SLUS_218.99.": {
+    en: "The folder does not contain a complete, valid dump of SLUS_218.99.",
+    pt: "A pasta não contém um dump completo e válido de SLUS_218.99.",
+    fr: "Le dossier ne contient pas de copie complète et valide de SLUS_218.99.",
+    de: "Der Ordner enthält kein vollständiges, gültiges Abbild von SLUS_218.99.",
+    ja: "フォルダに完全で有効な SLUS_218.99 のダンプが含まれていません。"
+  },
+  "ISO oficial de Silent Hill: Shattered Memories (SLUS_218.99 USA) verificada.": {
+    en: "Official Silent Hill: Shattered Memories (SLUS_218.99 USA) ISO verified.",
+    pt: "ISO oficial de Silent Hill: Shattered Memories (SLUS_218.99 USA) verificada.",
+    fr: "ISO officielle de Silent Hill: Shattered Memories (SLUS_218.99 USA) vérifiée.",
+    de: "Offizielle ISO von Silent Hill: Shattered Memories (SLUS_218.99 USA) verifiziert.",
+    ja: "Silent Hill: Shattered Memories (SLUS_218.99 USA) の公式 ISO を検証しました。"
+  },
+  "La imagen ISO no corresponde a un volcado valido de SLUS_218.99.": {
+    en: "The ISO image is not a valid dump of SLUS_218.99.",
+    pt: "A imagem ISO não corresponde a um dump válido de SLUS_218.99.",
+    fr: "L'image ISO ne correspond pas à une copie valide de SLUS_218.99.",
+    de: "Das ISO-Abbild ist kein gültiges Abbild von SLUS_218.99.",
+    ja: "ISO イメージが有効な SLUS_218.99 のダンプではありません。"
+  },
+  "Indice ISO invalido.": {
+    en: "Invalid ISO index.",
+    pt: "Índice ISO inválido.",
+    fr: "Index ISO invalide.",
+    de: "Ungültiger ISO-Index.",
+    ja: "無効な ISO インデックスです。"
+  },
+  "No se pudo abrir la ISO para lectura.": {
+    en: "Could not open ISO for reading.",
+    pt: "Não foi possível abrir a ISO para leitura.",
+    fr: "Impossible d'ouvrir l'ISO en lecture.",
+    de: "ISO konnte nicht zum Lesen geöffnet werden.",
+    ja: "ISO を読み込み用に開けませんでした。"
+  },
+  "No se pudo abrir la ISO para extraer.": {
+    en: "Could not open ISO for extraction.",
+    pt: "Não foi possível abrir a ISO para extração.",
+    fr: "Impossible d'ouvrir l'ISO pour extraction.",
+    de: "ISO konnte nicht zum Entpacken geöffnet werden.",
+    ja: "ISO を展開用に開けませんでした。"
+  },
+  "Extraccion cancelada por el usuario.": {
+    en: "Extraction cancelled by user.",
+    pt: "Extração cancelada pelo usuário.",
+    fr: "Extraction annulée par l'utilisateur.",
+    de: "Entpacken vom Benutzer abgebrochen.",
+    ja: "ユーザーにより展開がキャンセルされました。"
+  },
+  "No se pudo obtener la ruta del Escritorio.": {
+    en: "Could not resolve Desktop path.",
+    pt: "Não foi possível obter o caminho da Área de Trabalho.",
+    fr: "Impossible d'obtenir le chemin du Bureau.",
+    de: "Desktop-Pfad konnte nicht ermittelt werden.",
+    ja: "デスクトップのパスを取得できませんでした。"
+  },
+  "No se pudo crear IShellLinkW.": {
+    en: "Could not create IShellLinkW.",
+    pt: "Não foi possível criar IShellLinkW.",
+    fr: "Impossible de créer IShellLinkW.",
+    de: "IShellLinkW konnte nicht erstellt werden.",
+    ja: "IShellLinkW を作成できませんでした。"
+  },
+  "No se pudo guardar el acceso directo en el Escritorio.": {
+    en: "Could not save Desktop shortcut.",
+    pt: "Não foi possível salvar o atalho na Área de Trabalho.",
+    fr: "Impossible d'enregistrer le raccourci sur le Bureau.",
+    de: "Desktop-Verknüpfung konnte nicht gespeichert werden.",
+    ja: "デスクトップショートカットを保存できませんでした。"
+  }
+};
+
+function trBackend(msg) {
+  if (!msg) return '';
+  if (currentLang === 'es') return msg;
+  const exact = BACKEND_I18N[msg];
+  if (exact && exact[currentLang]) return exact[currentLang];
+  let m;
+  if ((m = msg.match(/^Descargando (.+) portatil\.\.\.$/))) {
+    return ({en:`Downloading portable ${m[1]}...`,pt:`Baixando ${m[1]} portátil...`,fr:`Téléchargement de ${m[1]} portable...`,de:`Lade portables ${m[1]} herunter...`,ja:`ポータブル ${m[1]} をダウンロード中...`})[currentLang] || msg;
+  }
+  if ((m = msg.match(/^Extrayendo (.+)\.\.\.$/))) {
+    return ({en:`Extracting ${m[1]}...`,pt:`Extraindo ${m[1]}...`,fr:`Extraction de ${m[1]}...`,de:`Entpacke ${m[1]}...`,ja:`${m[1]} を展開中...`})[currentLang] || msg;
+  }
+  if ((m = msg.match(/^Cache local en (.+)$/))) {
+    return ({en:`Local cache in ${m[1]}`,pt:`Cache local em ${m[1]}`,fr:`Cache local dans ${m[1]}`,de:`Lokaler Cache in ${m[1]}`,ja:`ローカルキャッシュ: ${m[1]}`})[currentLang] || msg;
+  }
+  if ((m = msg.match(/^No se pudo iniciar ps2EntryRunner\.exe \(codigo Win32 (\d+)\)\.$/))) {
+    return ({en:`Failed to launch ps2EntryRunner.exe (Win32 code ${m[1]}).`,pt:`Não foi possível iniciar ps2EntryRunner.exe (código Win32 ${m[1]}).`,fr:`Impossible de lancer ps2EntryRunner.exe (code Win32 ${m[1]}).`,de:`ps2EntryRunner.exe konnte nicht gestartet werden (Win32-Code ${m[1]}).`,ja:`ps2EntryRunner.exe の起動に失敗しました (Win32 コード ${m[1]})。`})[currentLang] || msg;
+  }
+  if ((m = msg.match(/^Verificacion obligatoria fallida antes de iniciar: (.+)$/))) {
+    const r = trBackend(m[1]);
+    return ({en:`Required verification failed before launch: ${r}`,pt:`Verificação obrigatória falhou antes de iniciar: ${r}`,fr:`La vérification requise a échoué avant le lancement : ${r}`,de:`Pflichtprüfung vor dem Start fehlgeschlagen: ${r}`,ja:`起動前の必須検証に失敗しました: ${r}`})[currentLang] || msg;
+  }
+  if ((m = msg.match(/^ID detectado: (.+) \(se requiere SLUS_218\.99\)$/))) {
+    return ({en:`Detected ID: ${m[1]} (SLUS_218.99 required)`,pt:`ID detectado: ${m[1]} (SLUS_218.99 obrigatório)`,fr:`ID détecté : ${m[1]} (SLUS_218.99 requis)`,de:`Erkannte ID: ${m[1]} (SLUS_218.99 erforderlich)`,ja:`検出ID: ${m[1]} (SLUS_218.99 が必要)`})[currentLang] || msg;
+  }
+  if ((m = msg.match(/^SHA-256 no coincide con SLUS_218\.99 USA oficial \((.+)\)$/))) {
+    return ({en:`SHA-256 does not match official SLUS_218.99 USA (${m[1]})`,pt:`SHA-256 não corresponde ao SLUS_218.99 USA oficial (${m[1]})`,fr:`Le SHA-256 ne correspond pas à SLUS_218.99 USA officiel (${m[1]})`,de:`SHA-256 stimmt nicht mit offiziellem SLUS_218.99 USA überein (${m[1]})`,ja:`SHA-256 が公式 SLUS_218.99 USA と一致しません (${m[1]})`})[currentLang] || msg;
+  }
+  if ((m = msg.match(/^Juego incompatible detectado \((.+)\)\. Se requiere obligatoriamente SLUS_218\.99 \(PS2 USA\)\.$/))) {
+    return ({en:`Incompatible game detected (${m[1]}). SLUS_218.99 (PS2 USA) is required.`,pt:`Jogo incompatível detectado (${m[1]}). É obrigatório SLUS_218.99 (PS2 USA).`,fr:`Jeu incompatible détecté (${m[1]}). SLUS_218.99 (PS2 USA) est requis.`,de:`Inkompatibles Spiel erkannt (${m[1]}). SLUS_218.99 (PS2 USA) erforderlich.`,ja:`非対応のゲームが検出されました (${m[1]})。SLUS_218.99 (PS2 USA) が必要です。`})[currentLang] || msg;
+  }
+  if ((m = msg.match(/^ISO de otro titulo o region \((.+)\)\. Se requiere forzosamente SLUS_218\.99 \(PS2 USA\)\.$/))) {
+    return ({en:`ISO is from another title or region (${m[1]}). SLUS_218.99 (PS2 USA) is required.`,pt:`ISO de outro título ou região (${m[1]}). É obrigatório SLUS_218.99 (PS2 USA).`,fr:`ISO d'un autre titre ou région (${m[1]}). SLUS_218.99 (PS2 USA) est requis.`,de:`ISO eines anderen Titels oder einer anderen Region (${m[1]}). SLUS_218.99 (PS2 USA) erforderlich.`,ja:`別のタイトルまたは地域の ISO です (${m[1]})。SLUS_218.99 (PS2 USA) が必要です。`})[currentLang] || msg;
+  }
+  if ((m = msg.match(/^Archivo no encontrado en la ISO: (.+)$/))) {
+    return ({en:`File not found in ISO: ${m[1]}`,pt:`Arquivo não encontrado na ISO: ${m[1]}`,fr:`Fichier introuvable dans l'ISO : ${m[1]}`,de:`Datei in ISO nicht gefunden: ${m[1]}`,ja:`ISO 内にファイルが見つかりません: ${m[1]}`})[currentLang] || msg;
+  }
+  if ((m = msg.match(/^No se pudo crear la carpeta destino: (.+)$/))) {
+    return ({en:`Could not create destination folder: ${m[1]}`,pt:`Não foi possível criar a pasta de destino: ${m[1]}`,fr:`Impossible de créer le dossier de destination : ${m[1]}`,de:`Zielordner konnte nicht erstellt werden: ${m[1]}`,ja:`出力先フォルダを作成できませんでした: ${m[1]}`})[currentLang] || msg;
+  }
+  if ((m = msg.match(/^No se pudo escribir el archivo extraido: (.+)$/))) {
+    return ({en:`Could not write extracted file: ${m[1]}`,pt:`Não foi possível gravar o arquivo extraído: ${m[1]}`,fr:`Impossible d'écrire le fichier extrait : ${m[1]}`,de:`Entpackte Datei konnte nicht geschrieben werden: ${m[1]}`,ja:`展開ファイルを書き込めませんでした: ${m[1]}`})[currentLang] || msg;
+  }
+  if ((m = msg.match(/^Error de lectura en ISO extrayendo (.+)$/))) {
+    return ({en:`ISO read error extracting ${m[1]}`,pt:`Erro de leitura na ISO ao extrair ${m[1]}`,fr:`Erreur de lecture ISO lors de l'extraction de ${m[1]}`,de:`ISO-Lesefehler beim Entpacken von ${m[1]}`,ja:`${m[1]} の展開中に ISO 読み込みエラー`})[currentLang] || msg;
+  }
+  if ((m = msg.match(/^Error de escritura extrayendo (.+)$/))) {
+    return ({en:`Write error extracting ${m[1]}`,pt:`Erro de gravação ao extrair ${m[1]}`,fr:`Erreur d'écriture lors de l'extraction de ${m[1]}`,de:`Schreibfehler beim Entpacken von ${m[1]}`,ja:`${m[1]} の展開中に書き込みエラー`})[currentLang] || msg;
+  }
+  if ((m = msg.match(/^Error leyendo sector (?:RAW )?de la ISO (?:para|en) (.+)$/))) {
+    return ({en:`Error reading ISO sector for ${m[1]}`,pt:`Erro ao ler setor da ISO para ${m[1]}`,fr:`Erreur de lecture du secteur ISO pour ${m[1]}`,de:`Fehler beim Lesen eines ISO-Sektors für ${m[1]}`,ja:`${m[1]} の ISO セクター読み込みエラー`})[currentLang] || msg;
+  }
+  return msg;
+}
+
 
 function applyTranslations() {
   document.documentElement.lang = currentLang;
@@ -1998,6 +2640,16 @@ function applyTranslations() {
     document.querySelectorAll('.opt-auto-fps').forEach(o => {
       o.textContent = t('auto_mon_hz').replace('{hz}', monHz);
     });
+    document.querySelectorAll('.opt-auto-res').forEach(o => {
+      o.textContent = t('auto_mon_res').replace('{w}', msg.hw.monitorW).replace('{h}', msg.hw.monitorH);
+    });
+    document.querySelectorAll('.opt-auto-res').forEach(o => {
+      o.textContent = t('auto_mon_res').replace('{w}', appState.hw.monitorW).replace('{h}', appState.hw.monitorH);
+    });
+    if (lastPipeStatusRaw) {
+      document.getElementById('pipeStatus').textContent = trBackend(lastPipeStatusRaw);
+      document.getElementById('pipeDetail').textContent = trBackend(lastPipeDetailRaw);
+    }
     document.getElementById('hwRunner').textContent = appState.runnerExists ? t('hw_runner_ok') : t('hw_runner_pending');
     document.getElementById('footerStatus').textContent = appState.gameRunning ? t('status_running') : t('status_ready');
     renderControls();
@@ -2015,150 +2667,7 @@ function setLang(lang) {
   try { localStorage.setItem('shsm_lang', lang); } catch (e) {}
   if (draftPc) draftPc.gameLang = lang;
   send({ action: 'setLanguage', lang });
-  const KB_DEFAULTS = {
-  kbMoveUp: 87, kbMoveDown: 83, kbMoveLeft: 65, kbMoveRight: 68,
-  kbSprint: 340, kbSlowWalk: 341, kbInteract: 69, kbInteractAlt: 257, kbInteractAlt2: 32,
-  kbFlashlight: 81, kbLookBehind: 67, kbPhone: 258, kbZoom: -2,
-  kbPhoneUp: 265, kbPhoneDown: 264, kbPhoneLeft: 263, kbPhoneRight: 262,
-  kbPause: 256, kbCancel: 259
-};
-const KB_ITEMS = [
-  ['kbMoveUp', 'Avanzar', 'Move Forward'],
-  ['kbMoveDown', 'Retroceder', 'Move Back'],
-  ['kbMoveLeft', 'Izquierda', 'Move Left'],
-  ['kbMoveRight', 'Derecha', 'Move Right'],
-  ['kbSprint', 'Correr / Sprint', 'Run / Sprint'],
-  ['kbSlowWalk', 'Caminar Lento', 'Slow Walk'],
-  ['kbInteract', 'Interactuar / Puerta', 'Interact / Door'],
-  ['kbInteractAlt', 'Interactuar (Alt)', 'Interact (Alt)'],
-  ['kbInteractAlt2', 'Interactuar (Alt 2)', 'Interact (Alt 2)'],
-  ['kbFlashlight', 'Linterna', 'Flashlight'],
-  ['kbLookBehind', 'Mirar Atrás', 'Look Behind'],
-  ['kbPhone', 'Celular', 'Cell Phone'],
-  ['kbZoom', 'Zoom (Mantener)', 'Zoom (Hold)'],
-  ['kbPhoneUp', 'Celular Arriba', 'Phone Up'],
-  ['kbPhoneDown', 'Celular Abajo', 'Phone Down'],
-  ['kbPhoneLeft', 'Celular Izq.', 'Phone Left'],
-  ['kbPhoneRight', 'Celular Der.', 'Phone Right'],
-  ['kbPause', 'Menú Pausa', 'Pause Menu'],
-  ['kbCancel', 'Cancelar / Atrás', 'Cancel / Back']
-];
-let activeRebindKey = null;
-
-function formatGlfwCode(code) {
-  if (code === -1) return 'MOUSE L';
-  if (code === -2) return 'MOUSE R';
-  if (code === -3) return 'MOUSE M';
-  if (code === -4) return 'MOUSE 4';
-  if (code === -5) return 'MOUSE 5';
-  const map = {
-    32:'SPACE', 256:'ESC', 257:'ENTER', 258:'TAB', 259:'BACKSP', 260:'INS', 261:'DEL',
-    262:'RIGHT', 263:'LEFT', 264:'DOWN', 265:'UP', 266:'PGUP', 267:'PGDN', 268:'HOME', 269:'END',
-    335:'NUM ENT', 340:'L-SHIFT', 341:'L-CTRL', 342:'L-ALT', 344:'R-SHIFT', 345:'R-CTRL', 346:'R-ALT'
-  };
-  if (map[code]) return map[code];
-  if (code >= 65 && code <= 90) return String.fromCharCode(code);
-  if (code >= 48 && code <= 57) return String.fromCharCode(code);
-  if (code >= 290 && code <= 301) return 'F' + (code - 289);
-  return 'KEY ' + code;
-}
-
-function eventToGlfwKey(ev) {
-  const c = ev.code || '';
-  if (c.startsWith('Key') && c.length === 4) return c.charCodeAt(3);
-  if (c.startsWith('Digit') && c.length === 6) return c.charCodeAt(5);
-  const map = {
-    Space:32, Escape:256, Enter:257, NumpadEnter:335, Tab:258, Backspace:259,
-    Insert:260, Delete:261, ArrowRight:262, ArrowLeft:263, ArrowDown:264, ArrowUp:265,
-    PageUp:266, PageDown:267, Home:268, End:269,
-    ShiftLeft:340, ControlLeft:341, AltLeft:342, ShiftRight:344, ControlRight:345, AltRight:346
-  };
-  if (map[c]) return map[c];
-  if (c.startsWith('F')) {
-    const n = parseInt(c.slice(1), 10);
-    if (n >= 1 && n <= 12) return 289 + n;
-  }
-  return 0;
-}
-
-function renderKbBinds() {
-  const grid = document.getElementById('kbBindsGrid');
-  if (!grid || !draftPc) return;
-  const isEs = (currentLang === 'es');
-  grid.innerHTML = '';
-  for (const [k, lblEs, lblEn] of KB_ITEMS) {
-    const row = document.createElement('div');
-    row.className = 'setting-row';
-    row.style.padding = '8px 10px';
-    row.style.borderRadius = '8px';
-    row.style.background = 'rgba(10,16,26,0.45)';
-    const val = (typeof draftPc[k] === 'number') ? draftPc[k] : KB_DEFAULTS[k];
-    const listening = (activeRebindKey === k);
-    const btn = document.createElement('button');
-    btn.className = listening ? 'btn btn-primary' : 'btn';
-    btn.style.minWidth = '112px';
-    btn.style.padding = '5px 10px';
-    btn.style.fontSize = '12px';
-    btn.textContent = listening ? (isEs ? 'Pulsa tecla...' : 'Press key...') : formatGlfwCode(val);
-    btn.onclick = (e) => {
-      e.stopPropagation();
-      activeRebindKey = (activeRebindKey === k) ? null : k;
-      renderKbBinds();
-    };
-    const lbl = document.createElement('div');
-    lbl.className = 'setting-label';
-    lbl.style.fontSize = '12.5px';
-    lbl.textContent = isEs ? lblEs : lblEn;
-    row.appendChild(lbl);
-    row.appendChild(btn);
-    grid.appendChild(row);
-  }
-}
-
-function resetControlsDefaults() {
-  if (!draftPc) return;
-  draftPc.mouseSens = 5;
-  draftPc.mouseInvertY = false;
-  draftPc.skipIntro = false;
-  Object.assign(draftPc, KB_DEFAULTS);
-  activeRebindKey = null;
-  setDirty(true);
-  renderControls();
-}
-
-window.addEventListener('keydown', (e) => {
-  if (!activeRebindKey || !draftPc) return;
-  e.preventDefault();
-  e.stopPropagation();
-  if (e.code === 'Escape') {
-    activeRebindKey = null;
-    renderKbBinds();
-    return;
-  }
-  const code = eventToGlfwKey(e);
-  if (code > 0) {
-    draftPc[activeRebindKey] = code;
-    activeRebindKey = null;
-    setDirty(true);
-    renderKbBinds();
-  }
-}, true);
-
-window.addEventListener('mousedown', (e) => {
-  if (!activeRebindKey || !draftPc) return;
-  if (e.target && e.target.closest && e.target.closest('#kbBindsGrid button')) return;
-  e.preventDefault();
-  e.stopPropagation();
-  const map = {0: -1, 2: -2, 1: -3, 3: -4, 4: -5};
-  if (map[e.button]) {
-    draftPc[activeRebindKey] = map[e.button];
-    activeRebindKey = null;
-    setDirty(true);
-    renderKbBinds();
-  }
-}, true);
-
-applyTranslations();
+  applyTranslations();
 }
 
 const post = (obj) => window.chrome && window.chrome.webview ? window.chrome.webview.postMessage(obj) : null;
@@ -2266,7 +2775,7 @@ function renderChecks(vr) {
     const div = document.createElement('div');
     div.className = 'check-item';
     div.innerHTML = `<span class="check-badge ${c.ok ? 'ok' : 'bad'}">${c.ok ? '✓' : '✕'}</span>
-      <div><div class="check-name">${esc(c.name)}</div><div class="check-detail">${esc(c.detail)}</div></div>`;
+      <div><div class="check-name">${esc(trBackend(c.name))}</div><div class="check-detail">${esc(trBackend(c.detail))}</div></div>`;
     grid.appendChild(div);
   }
 }
@@ -2331,7 +2840,7 @@ function renderControls() {
   document.getElementById('p_hud0').classList.toggle('active', !draftPc.showPerfHud);
   document.getElementById('p_hud1').classList.toggle('active', !!draftPc.showPerfHud);
 
-  const stv = Number(draftPc.staticFilter || 0);
+  const stv = (typeof draftPc.staticFilter === 'number') ? draftPc.staticFilter : 10;
   document.getElementById('p_static').value = stv;
   document.getElementById('p_staticVal').textContent = stv === 0 ? 'OFF (0)' : (stv + ' / 10');
 
@@ -2409,7 +2918,7 @@ function updateGateAndPlay() {
   dz.classList.remove('verified', 'invalid');
   if (vr && vr.checks && vr.checks.length > 0) {
     dz.classList.add(vr.ok ? 'verified' : 'invalid');
-    document.getElementById('gateSummary').textContent = vr.summary;
+    document.getElementById('gateSummary').textContent = trBackend(vr.summary);
     renderChecks(vr);
   } else {
     document.getElementById('gateSummary').textContent = t('gate_none');
@@ -2489,150 +2998,7 @@ window.chrome && window.chrome.webview && window.chrome.webview.addEventListener
       if (!savedLang) {
         currentLang = msg.pc.gameLang;
         try { localStorage.setItem('shsm_lang', currentLang); } catch (e) {}
-        const KB_DEFAULTS = {
-  kbMoveUp: 87, kbMoveDown: 83, kbMoveLeft: 65, kbMoveRight: 68,
-  kbSprint: 340, kbSlowWalk: 341, kbInteract: 69, kbInteractAlt: 257, kbInteractAlt2: 32,
-  kbFlashlight: 81, kbLookBehind: 67, kbPhone: 258, kbZoom: -2,
-  kbPhoneUp: 265, kbPhoneDown: 264, kbPhoneLeft: 263, kbPhoneRight: 262,
-  kbPause: 256, kbCancel: 259
-};
-const KB_ITEMS = [
-  ['kbMoveUp', 'Avanzar', 'Move Forward'],
-  ['kbMoveDown', 'Retroceder', 'Move Back'],
-  ['kbMoveLeft', 'Izquierda', 'Move Left'],
-  ['kbMoveRight', 'Derecha', 'Move Right'],
-  ['kbSprint', 'Correr / Sprint', 'Run / Sprint'],
-  ['kbSlowWalk', 'Caminar Lento', 'Slow Walk'],
-  ['kbInteract', 'Interactuar / Puerta', 'Interact / Door'],
-  ['kbInteractAlt', 'Interactuar (Alt)', 'Interact (Alt)'],
-  ['kbInteractAlt2', 'Interactuar (Alt 2)', 'Interact (Alt 2)'],
-  ['kbFlashlight', 'Linterna', 'Flashlight'],
-  ['kbLookBehind', 'Mirar Atrás', 'Look Behind'],
-  ['kbPhone', 'Celular', 'Cell Phone'],
-  ['kbZoom', 'Zoom (Mantener)', 'Zoom (Hold)'],
-  ['kbPhoneUp', 'Celular Arriba', 'Phone Up'],
-  ['kbPhoneDown', 'Celular Abajo', 'Phone Down'],
-  ['kbPhoneLeft', 'Celular Izq.', 'Phone Left'],
-  ['kbPhoneRight', 'Celular Der.', 'Phone Right'],
-  ['kbPause', 'Menú Pausa', 'Pause Menu'],
-  ['kbCancel', 'Cancelar / Atrás', 'Cancel / Back']
-];
-let activeRebindKey = null;
-
-function formatGlfwCode(code) {
-  if (code === -1) return 'MOUSE L';
-  if (code === -2) return 'MOUSE R';
-  if (code === -3) return 'MOUSE M';
-  if (code === -4) return 'MOUSE 4';
-  if (code === -5) return 'MOUSE 5';
-  const map = {
-    32:'SPACE', 256:'ESC', 257:'ENTER', 258:'TAB', 259:'BACKSP', 260:'INS', 261:'DEL',
-    262:'RIGHT', 263:'LEFT', 264:'DOWN', 265:'UP', 266:'PGUP', 267:'PGDN', 268:'HOME', 269:'END',
-    335:'NUM ENT', 340:'L-SHIFT', 341:'L-CTRL', 342:'L-ALT', 344:'R-SHIFT', 345:'R-CTRL', 346:'R-ALT'
-  };
-  if (map[code]) return map[code];
-  if (code >= 65 && code <= 90) return String.fromCharCode(code);
-  if (code >= 48 && code <= 57) return String.fromCharCode(code);
-  if (code >= 290 && code <= 301) return 'F' + (code - 289);
-  return 'KEY ' + code;
-}
-
-function eventToGlfwKey(ev) {
-  const c = ev.code || '';
-  if (c.startsWith('Key') && c.length === 4) return c.charCodeAt(3);
-  if (c.startsWith('Digit') && c.length === 6) return c.charCodeAt(5);
-  const map = {
-    Space:32, Escape:256, Enter:257, NumpadEnter:335, Tab:258, Backspace:259,
-    Insert:260, Delete:261, ArrowRight:262, ArrowLeft:263, ArrowDown:264, ArrowUp:265,
-    PageUp:266, PageDown:267, Home:268, End:269,
-    ShiftLeft:340, ControlLeft:341, AltLeft:342, ShiftRight:344, ControlRight:345, AltRight:346
-  };
-  if (map[c]) return map[c];
-  if (c.startsWith('F')) {
-    const n = parseInt(c.slice(1), 10);
-    if (n >= 1 && n <= 12) return 289 + n;
-  }
-  return 0;
-}
-
-function renderKbBinds() {
-  const grid = document.getElementById('kbBindsGrid');
-  if (!grid || !draftPc) return;
-  const isEs = (currentLang === 'es');
-  grid.innerHTML = '';
-  for (const [k, lblEs, lblEn] of KB_ITEMS) {
-    const row = document.createElement('div');
-    row.className = 'setting-row';
-    row.style.padding = '8px 10px';
-    row.style.borderRadius = '8px';
-    row.style.background = 'rgba(10,16,26,0.45)';
-    const val = (typeof draftPc[k] === 'number') ? draftPc[k] : KB_DEFAULTS[k];
-    const listening = (activeRebindKey === k);
-    const btn = document.createElement('button');
-    btn.className = listening ? 'btn btn-primary' : 'btn';
-    btn.style.minWidth = '112px';
-    btn.style.padding = '5px 10px';
-    btn.style.fontSize = '12px';
-    btn.textContent = listening ? (isEs ? 'Pulsa tecla...' : 'Press key...') : formatGlfwCode(val);
-    btn.onclick = (e) => {
-      e.stopPropagation();
-      activeRebindKey = (activeRebindKey === k) ? null : k;
-      renderKbBinds();
-    };
-    const lbl = document.createElement('div');
-    lbl.className = 'setting-label';
-    lbl.style.fontSize = '12.5px';
-    lbl.textContent = isEs ? lblEs : lblEn;
-    row.appendChild(lbl);
-    row.appendChild(btn);
-    grid.appendChild(row);
-  }
-}
-
-function resetControlsDefaults() {
-  if (!draftPc) return;
-  draftPc.mouseSens = 5;
-  draftPc.mouseInvertY = false;
-  draftPc.skipIntro = false;
-  Object.assign(draftPc, KB_DEFAULTS);
-  activeRebindKey = null;
-  setDirty(true);
-  renderControls();
-}
-
-window.addEventListener('keydown', (e) => {
-  if (!activeRebindKey || !draftPc) return;
-  e.preventDefault();
-  e.stopPropagation();
-  if (e.code === 'Escape') {
-    activeRebindKey = null;
-    renderKbBinds();
-    return;
-  }
-  const code = eventToGlfwKey(e);
-  if (code > 0) {
-    draftPc[activeRebindKey] = code;
-    activeRebindKey = null;
-    setDirty(true);
-    renderKbBinds();
-  }
-}, true);
-
-window.addEventListener('mousedown', (e) => {
-  if (!activeRebindKey || !draftPc) return;
-  if (e.target && e.target.closest && e.target.closest('#kbBindsGrid button')) return;
-  e.preventDefault();
-  e.stopPropagation();
-  const map = {0: -1, 2: -2, 1: -3, 3: -4, 4: -5};
-  if (map[e.button]) {
-    draftPc[activeRebindKey] = map[e.button];
-    activeRebindKey = null;
-    setDirty(true);
-    renderKbBinds();
-  }
-}, true);
-
-applyTranslations();
+        applyTranslations();
       } else if (currentLang !== msg.pc.gameLang) {
         if (draftPc) draftPc.gameLang = currentLang;
         send({ action: 'setLanguage', lang: currentLang });
@@ -2665,13 +3031,15 @@ applyTranslations();
     selectedSourcePath = msg.path;
     lastVerify = msg;
     updateGateAndPlay();
-    showToast(msg.ok ? t('toast_verified_ok') : msg.summary, msg.ok);
+    showToast(msg.ok ? t('toast_verified_ok') : trBackend(msg.summary), msg.ok);
   }
   else if (msg.type === 'pipelineProgress') {
     if (appState) appState.pipelineRunning = true;
     updateGateAndPlay();
-    document.getElementById('pipeStatus').textContent = msg.status || '';
-    document.getElementById('pipeDetail').textContent = msg.detail || '';
+    lastPipeStatusRaw = msg.status || '';
+    lastPipeDetailRaw = msg.detail || '';
+    document.getElementById('pipeStatus').textContent = trBackend(lastPipeStatusRaw);
+    document.getElementById('pipeDetail').textContent = trBackend(lastPipeDetailRaw);
     document.getElementById('pipeBar').style.width = Math.max(0, Math.min(100, msg.percent || 0)) + '%';
 
     const order = ['verify', 'extract', 'recomp', 'build'];
@@ -2698,8 +3066,11 @@ applyTranslations();
   }
   else if (msg.type === 'pipelineDone') {
     if (appState) appState.pipelineRunning = false;
-    document.getElementById('pipeStatus').textContent = msg.message;
-    showToast(msg.message, msg.ok);
+    lastPipeStatusRaw = msg.message || '';
+    lastPipeDetailRaw = '';
+    const trMsg = trBackend(lastPipeStatusRaw);
+    document.getElementById('pipeStatus').textContent = trMsg;
+    showToast(trMsg, msg.ok);
     updateGateAndPlay();
   }
   else if (msg.type === 'gameState') {
@@ -2708,7 +3079,7 @@ applyTranslations();
     updateGateAndPlay();
   }
   else if (msg.type === 'toast') {
-    showToast(msg.text, msg.ok !== false);
+    showToast(trBackend(msg.text), msg.ok !== false);
   }
 });
 
@@ -2755,25 +3126,12 @@ const KB_DEFAULTS = {
   kbPause: 256, kbCancel: 259
 };
 const KB_ITEMS = [
-  ['kbMoveUp', 'Avanzar', 'Move Forward'],
-  ['kbMoveDown', 'Retroceder', 'Move Back'],
-  ['kbMoveLeft', 'Izquierda', 'Move Left'],
-  ['kbMoveRight', 'Derecha', 'Move Right'],
-  ['kbSprint', 'Correr / Sprint', 'Run / Sprint'],
-  ['kbSlowWalk', 'Caminar Lento', 'Slow Walk'],
-  ['kbInteract', 'Interactuar / Puerta', 'Interact / Door'],
-  ['kbInteractAlt', 'Interactuar (Alt)', 'Interact (Alt)'],
-  ['kbInteractAlt2', 'Interactuar (Alt 2)', 'Interact (Alt 2)'],
-  ['kbFlashlight', 'Linterna', 'Flashlight'],
-  ['kbLookBehind', 'Mirar Atrás', 'Look Behind'],
-  ['kbPhone', 'Celular', 'Cell Phone'],
-  ['kbZoom', 'Zoom (Mantener)', 'Zoom (Hold)'],
-  ['kbPhoneUp', 'Celular Arriba', 'Phone Up'],
-  ['kbPhoneDown', 'Celular Abajo', 'Phone Down'],
-  ['kbPhoneLeft', 'Celular Izq.', 'Phone Left'],
-  ['kbPhoneRight', 'Celular Der.', 'Phone Right'],
-  ['kbPause', 'Menú Pausa', 'Pause Menu'],
-  ['kbCancel', 'Cancelar / Atrás', 'Cancel / Back']
+  ['kbMoveUp', 'kb_move_up'], ['kbMoveDown', 'kb_move_down'], ['kbMoveLeft', 'kb_move_left'], ['kbMoveRight', 'kb_move_right'],
+  ['kbSprint', 'kb_sprint'], ['kbSlowWalk', 'kb_slow_walk'], ['kbInteract', 'kb_interact'],
+  ['kbInteractAlt', 'kb_interact_alt'], ['kbInteractAlt2', 'kb_interact_alt2'],
+  ['kbFlashlight', 'kb_flashlight'], ['kbLookBehind', 'kb_look_behind'], ['kbPhone', 'kb_phone'], ['kbZoom', 'kb_zoom'],
+  ['kbPhoneUp', 'kb_phone_up'], ['kbPhoneDown', 'kb_phone_down'], ['kbPhoneLeft', 'kb_phone_left'], ['kbPhoneRight', 'kb_phone_right'],
+  ['kbPause', 'kb_pause'], ['kbCancel', 'kb_cancel']
 ];
 let activeRebindKey = null;
 
@@ -2816,9 +3174,8 @@ function eventToGlfwKey(ev) {
 function renderKbBinds() {
   const grid = document.getElementById('kbBindsGrid');
   if (!grid || !draftPc) return;
-  const isEs = (currentLang === 'es');
   grid.innerHTML = '';
-  for (const [k, lblEs, lblEn] of KB_ITEMS) {
+  for (const [k, i18nKey] of KB_ITEMS) {
     const row = document.createElement('div');
     row.className = 'setting-row';
     row.style.padding = '8px 10px';
@@ -2831,7 +3188,7 @@ function renderKbBinds() {
     btn.style.minWidth = '112px';
     btn.style.padding = '5px 10px';
     btn.style.fontSize = '12px';
-    btn.textContent = listening ? (isEs ? 'Pulsa tecla...' : 'Press key...') : formatGlfwCode(val);
+    btn.textContent = listening ? t('press_key') : formatGlfwCode(val);
     btn.onclick = (e) => {
       e.stopPropagation();
       activeRebindKey = (activeRebindKey === k) ? null : k;
@@ -2840,7 +3197,7 @@ function renderKbBinds() {
     const lbl = document.createElement('div');
     lbl.className = 'setting-label';
     lbl.style.fontSize = '12.5px';
-    lbl.textContent = isEs ? lblEs : lblEn;
+    lbl.textContent = t(i18nKey);
     row.appendChild(lbl);
     row.appendChild(btn);
     grid.appendChild(row);

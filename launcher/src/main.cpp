@@ -264,20 +264,49 @@ namespace
 
         DWORD opts = 0;
         dlg->GetOptions(&opts);
+        const std::string &gl = g_app.pc.gameLang;
         if (pickFolder)
         {
             dlg->SetOptions(opts | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM | FOS_PATHMUSTEXIST);
-            dlg->SetTitle(L"Selecciona la carpeta extraida del juego (con SLUS_218.99)");
+            if (gl == "es") dlg->SetTitle(L"Selecciona la carpeta extraida del juego (con SLUS_218.99)");
+            else if (gl == "pt") dlg->SetTitle(L"Selecione a pasta extraida do jogo (com SLUS_218.99)");
+            else if (gl == "fr") dlg->SetTitle(L"Selectionnez le dossier extrait du jeu (avec SLUS_218.99)");
+            else if (gl == "de") dlg->SetTitle(L"Entpackten Spielordner auswahlen (mit SLUS_218.99)");
+            else if (gl == "ja") dlg->SetTitle(L"\u30b2\u30fc\u30e0\u306e\u5c55\u958b\u30d5\u30a9\u30eb\u30c0\u3092\u9078\u629e (SLUS_218.99)");
+            else dlg->SetTitle(L"Select the extracted game folder (with SLUS_218.99)");
         }
         else
         {
             dlg->SetOptions(opts | FOS_FORCEFILESYSTEM | FOS_PATHMUSTEXIST | FOS_FILEMUSTEXIST);
-            dlg->SetTitle(L"Selecciona tu copia ISO/BIN o SLUS_218.99 de Silent Hill: Shattered Memories");
+            if (gl == "es") dlg->SetTitle(L"Selecciona tu copia ISO/BIN o SLUS_218.99 de Silent Hill: Shattered Memories");
+            else if (gl == "pt") dlg->SetTitle(L"Selecione sua copia ISO/BIN ou SLUS_218.99 de Silent Hill: Shattered Memories");
+            else if (gl == "fr") dlg->SetTitle(L"Selectionnez votre copie ISO/BIN ou SLUS_218.99 de Silent Hill: Shattered Memories");
+            else if (gl == "de") dlg->SetTitle(L"Wahle deine ISO/BIN-Kopie oder SLUS_218.99 von Silent Hill: Shattered Memories");
+            else if (gl == "ja") dlg->SetTitle(L"Silent Hill: Shattered Memories \u306e ISO/BIN \u307e\u305f\u306f SLUS_218.99 \u3092\u9078\u629e");
+            else dlg->SetTitle(L"Select your ISO/BIN copy or SLUS_218.99 of Silent Hill: Shattered Memories");
+            const wchar_t *lblIso = (gl == "es") ? L"Imagenes PS2 (*.iso;*.bin;*.img)"
+                                  : (gl == "pt") ? L"Imagens PS2 (*.iso;*.bin;*.img)"
+                                  : (gl == "fr") ? L"Images PS2 (*.iso;*.bin;*.img)"
+                                  : (gl == "de") ? L"PS2-Abbilder (*.iso;*.bin;*.img)"
+                                  : (gl == "ja") ? L"PS2 \u30a4\u30e1\u30fc\u30b8 (*.iso;*.bin;*.img)"
+                                                 : L"PS2 Images (*.iso;*.bin;*.img)";
+            const wchar_t *lblElf = (gl == "es") ? L"Ejecutable PS2 (SLUS_218.99;SYSTEM.CNF)"
+                                  : (gl == "pt") ? L"Executavel PS2 (SLUS_218.99;SYSTEM.CNF)"
+                                  : (gl == "fr") ? L"Executable PS2 (SLUS_218.99;SYSTEM.CNF)"
+                                  : (gl == "de") ? L"PS2-Ausfuhrbar (SLUS_218.99;SYSTEM.CNF)"
+                                  : (gl == "ja") ? L"PS2 \u5b9f\u884c\u30d5\u30a1\u30a4\u30eb (SLUS_218.99;SYSTEM.CNF)"
+                                                 : L"PS2 Executable (SLUS_218.99;SYSTEM.CNF)";
+            const wchar_t *lblAll = (gl == "es") ? L"Todos los archivos (*.*)"
+                                  : (gl == "pt") ? L"Todos os arquivos (*.*)"
+                                  : (gl == "fr") ? L"Tous les fichiers (*.*)"
+                                  : (gl == "de") ? L"Alle Dateien (*.*)"
+                                  : (gl == "ja") ? L"\u3059\u3079\u3066\u306e\u30d5\u30a1\u30a4\u30eb (*.*)"
+                                                 : L"All files (*.*)";
             const COMDLG_FILTERSPEC filters[] = {
                 {L"Silent Hill: Shattered Memories (*.iso;*.bin;*.img;SLUS_218.99;SYSTEM.CNF)", L"*.iso;*.bin;*.img;SLUS_218.99;SYSTEM.CNF"},
-                {L"Imagenes PS2 (*.iso;*.bin;*.img)", L"*.iso;*.bin;*.img"},
-                {L"Ejecutable PS2 (SLUS_218.99;SYSTEM.CNF)", L"SLUS_218.99;SYSTEM.CNF"},
-                {L"Todos los archivos (*.*)", L"*.*"}
+                {lblIso, L"*.iso;*.bin;*.img"},
+                {lblElf, L"SLUS_218.99;SYSTEM.CNF"},
+                {lblAll, L"*.*"}
             };
             dlg->SetFileTypes(4, filters);
         }
@@ -450,7 +479,9 @@ namespace
         }
         else if (action == "resetSettings")
         {
+            const std::string savedLang = g_app.pc.gameLang;
             g_app.pc = PcSettings{};
+            g_app.pc.gameLang = savedLang;
             savePcSettings(g_app.paths.settingsIni, g_app.pc);
             postJsonToWeb("{\"type\":\"toast\",\"ok\":true,\"text\":\"Ajustes restablecidos por defecto\"}");
             postJsonToWeb(buildFullStateJson());

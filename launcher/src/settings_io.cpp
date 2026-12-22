@@ -245,7 +245,18 @@ PcSettings loadPcSettings(const std::filesystem::path &iniPath)
     PcSettings s{};
     std::ifstream ifs(iniPath);
     if (!ifs)
+    {
+        switch (PRIMARYLANGID(GetUserDefaultUILanguage()))
+        {
+        case LANG_SPANISH:    s.gameLang = "es"; break;
+        case LANG_PORTUGUESE: s.gameLang = "pt"; break;
+        case LANG_FRENCH:     s.gameLang = "fr"; break;
+        case LANG_GERMAN:     s.gameLang = "de"; break;
+        case LANG_JAPANESE:   s.gameLang = "ja"; break;
+        default:              s.gameLang = "en"; break;
+        }
         return s;
+    }
 
     std::string line;
     while (std::getline(ifs, line))

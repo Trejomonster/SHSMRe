@@ -9,23 +9,23 @@ struct PcSettings
 {
     bool fullscreen = false;
     int windowResIdx = 0;      // 0: 1280x720, 1: 1600x900, 2: 1920x1080, 3: 2560x1440
-    int internalResIdx = 4;    // 0: Nativa, 1: 1366x768, 2: 1920x1080, 3: 2560x1440, 4: 3840x2160, 5: AUTO
+    int internalResIdx = 5;    // 0: Nativa, 1: 1366x768, 2: 1920x1080, 3: 2560x1440, 4: 3840x2160, 5: AUTO
     bool vsync = false;
     int aspectMode = 0;        // 0: 16:9 WIDE, 1: 4:3 CLASSIC, 2: STRETCH, 3: 21:9 ULTRA, 4: 32:9 SUPER
     int texFilterMode = 1;     // 0: PS2 NATIVE, 1: BILINEAR, 2: NEAREST
     int anisoLevel = 16;       // 1, 4, 8, 16
     bool fxaa = true;
     float casSharpness = 0.0f; // 0.0 .. 1.0
-    float gamma = 1.25f;       // 0.80 .. 1.30
+    float gamma = 1.0f;        // 0.80 .. 1.30
     float contrast = 1.0f;     // 0.80 .. 1.30
     float saturation = 1.0f;   // 0.50 .. 1.50
     float colorTemp = 0.0f;    // -1.0 .. +1.0
     int bloomLevel = 5;        // 0 .. 10 (5 = default)
     int shadowSoftness = 0;    // 0: OFF, 1: LOW, 2: HIGH
-    int staticFilter = 0;      // 0 .. 10 (0=off, 10=default PS2)
-    int gameplayFovOffset = 20;// -15 .. +35
+    int staticFilter = 10;     // 0 .. 10 (0=off, 10=default PS2)
+    int gameplayFovOffset = 0; // -15 .. +35
     int targetFps = 0;         // 0 = AUTO (Monitor Hz), or 60, 90, 120, 144, 165, 240
-    bool showPerfHud = true;
+    bool showPerfHud = false;
     std::string phoneAudioDevice;     // "" = AUTO (DualSense), "MAIN" = Main Speakers, or exact WASAPI device name
     int phoneCallVol = 5;             // 0..10 (5 = baseline, 6..10 = boost)
     std::string voiceNoteAudioDevice; // "" = AUTO (DualSense), "MAIN" = Main Speakers, or exact WASAPI device name

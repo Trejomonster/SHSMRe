@@ -9,12 +9,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Vulkan SDK
-        uses: humbletim/setup-vulkan-sdk@v1.2.1
+      - name: Cache Vulkan SDK
+        id: cache-vulkan
+        uses: actions/cache@v4
         with:
-          vulkan-query-version: latest
-          vulkan-components: Vulkan-Headers, Vulkan-Loader
-          vulkan-use-cache: true
+          path: C:\VulkanSDK
+          key: vulkan-sdk-windows-x64-v1
+
+      - name: Install Vulkan SDK
+        if: steps.cache-vulkan.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          curl.exe -fL --retry 3 -sS -o vulkan-sdk.exe "https://sdk.lunarg.com/sdk/download/latest/windows/vulkan-sdk.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $p = Start-Process -FilePath ".\vulkan-sdk.exe" -ArgumentList "--root C:\VulkanSDK --accept-licenses --default-answer --confirm-command install" -NoNewWindow -Wait -PassThru
+          Remove-Item .\vulkan-sdk.exe -Force -ErrorAction SilentlyContinue
+          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+
+      - name: Export VULKAN_SDK
+        shell: pwsh
+        run: |
+          $vkLib = Get-ChildItem "C:\VulkanSDK" -Filter "vulkan-1.lib" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $vkLib) { throw "vulkan-1.lib not found under C:\VulkanSDK" }
+          $vkRoot = $vkLib.Directory.Parent.FullName
+          Write-Host "Found VULKAN_SDK: $vkRoot"
+          "VULKAN_SDK=$vkRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Configure and build ps2_recomp + ps2_runtime
         shell: pwsh

@@ -13,6 +13,18 @@
 #include "vk_shaders_spv.h"
 
 #include <vulkan/vulkan.h>
+#ifndef VK_API_VERSION_1_1
+#define VK_API_VERSION_1_1 VK_MAKE_VERSION(1, 1, 0)
+#endif
+#ifndef VK_API_VERSION_1_2
+#define VK_API_VERSION_1_2 VK_MAKE_VERSION(1, 2, 0)
+#endif
+#ifndef VK_API_VERSION_1_3
+#define VK_API_VERSION_1_3 VK_MAKE_VERSION(1, 3, 0)
+#endif
+#ifndef VK_VERSION_1_1
+typedef VkResult (VKAPI_PTR *PFN_vkEnumerateInstanceVersion)(uint32_t* pApiVersion);
+#endif
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
 extern "C" void *glfwGetWin32Window(GLFWwindow *window);
@@ -2134,16 +2146,18 @@ namespace ps2_vk
             appInfo.applicationVersion = VK_MAKE_VERSION(1, 0, 0);
             appInfo.pEngineName = "PS2GS_VK";
             appInfo.engineVersion = VK_MAKE_VERSION(1, 0, 0);
-            uint32_t apiVer = VK_API_VERSION_1_1;
+            uint32_t apiVer = VK_API_VERSION_1_0;
             if (auto pfnEnumVer = reinterpret_cast<PFN_vkEnumerateInstanceVersion>(vkGetInstanceProcAddr(nullptr, "vkEnumerateInstanceVersion")))
             {
-                uint32_t supportedVer = VK_API_VERSION_1_1;
+                uint32_t supportedVer = VK_API_VERSION_1_0;
                 if (pfnEnumVer(&supportedVer) == VK_SUCCESS)
                 {
                     if (supportedVer >= VK_API_VERSION_1_3)
                         apiVer = VK_API_VERSION_1_3;
                     else if (supportedVer >= VK_API_VERSION_1_2)
                         apiVer = VK_API_VERSION_1_2;
+                    else if (supportedVer >= VK_API_VERSION_1_1)
+                        apiVer = VK_API_VERSION_1_1;
                 }
             }
             appInfo.apiVersion = apiVer;

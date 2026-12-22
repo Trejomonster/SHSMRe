@@ -69,8 +69,10 @@ namespace ps2recomp
 
     MemoryAccessHint InstructionTranslator::effectiveMemoryHintFor(const Instruction &inst, const MemoryAccessHint &memoryHint) const
     {
-        // TODO disable for now since it causing issues with some games.
-        return memoryHint;
+        // Disable unsafe linear constant-address folding across control-flow merges.
+        (void)inst;
+        (void)memoryHint;
+        return MemoryAccessHint{};
     }
 
     std::string InstructionTranslator::translateMemoryRead(const Instruction &inst,

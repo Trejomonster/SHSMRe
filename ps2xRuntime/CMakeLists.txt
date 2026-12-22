@@ -676,10 +676,12 @@ elseif(MINGW AND WIN32)
     )
     target_compile_options(ps2_runtime PRIVATE
         -Wno-attributes -Wno-deprecated-declarations -Wno-ignored-attributes
+        -fno-strict-aliasing -fwrapv
         $<$<CONFIG:Release>:-O2 -mavx2 -DNDEBUG>
     )
     target_compile_options(ps2EntryRunner PRIVATE
         -Wno-attributes -Wno-deprecated-declarations -Wno-ignored-attributes
+        -fno-strict-aliasing -fwrapv
         $<$<CONFIG:Release>:-O2 -mavx2 -DNDEBUG>
     )
     target_link_options(ps2EntryRunner PRIVATE

@@ -32,7 +32,7 @@ namespace ps2recomp
             // CFC2/CTC2 use the same 5-bit register field for VI0..VI15 and the VU special control registers.
             if (rd < 16)
             {
-                return fmt::format("SET_GPR_U32(ctx, {}, static_cast<uint32_t>(ctx->vi[{}]));", rt, rd);
+                return fmt::format("SET_GPR_S32(ctx, {}, static_cast<int32_t>(static_cast<int16_t>(ctx->vi[{}])));", rt, rd);
             }
 
             switch (rd)

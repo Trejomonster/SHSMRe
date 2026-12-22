@@ -14,6 +14,7 @@
 #include <fstream>
 #include <sstream>
 #include <thread>
+#include <vector>
 
 namespace pipeline
 {
@@ -77,6 +78,52 @@ namespace pipeline
             return std::filesystem::temp_directory_path();
         }
 
+        std::filesystem::path findVulkanSdkDir()
+        {
+            std::error_code ec;
+            auto isValidSdk = [&](const std::filesystem::path &dir) -> bool {
+                return !dir.empty() &&
+                       std::filesystem::exists(dir / "Lib" / "vulkan-1.lib", ec) &&
+                       std::filesystem::exists(dir / "Include" / "vulkan" / "vulkan.h", ec);
+            };
+
+            wchar_t vkBuf[4096]{};
+            const DWORD vkLen = GetEnvironmentVariableW(L"VULKAN_SDK", vkBuf, 4096);
+            if (vkLen > 0 && vkLen < 4096)
+            {
+                std::filesystem::path envDir(vkBuf);
+                if (isValidSdk(envDir))
+                    return envDir;
+            }
+
+            std::vector<std::filesystem::path> roots;
+            roots.push_back(L"C:\\VulkanSDK");
+            wchar_t upBuf[4096]{};
+            const DWORD upLen = GetEnvironmentVariableW(L"USERPROFILE", upBuf, 4096);
+            if (upLen > 0 && upLen < 4096)
+                roots.push_back(std::filesystem::path(upBuf) / "VulkanSDK");
+
+            std::vector<std::filesystem::path> candidates;
+            for (const auto &root : roots)
+            {
+                if (!std::filesystem::exists(root, ec) || !std::filesystem::is_directory(root, ec))
+                    continue;
+                for (const auto &entry : std::filesystem::directory_iterator(root, ec))
+                {
+                    if (entry.is_directory(ec) && isValidSdk(entry.path()))
+                        candidates.push_back(entry.path());
+                }
+            }
+            if (!candidates.empty())
+            {
+                std::sort(candidates.begin(), candidates.end(), [](const auto &a, const auto &b) {
+                    return a.filename().wstring() > b.filename().wstring();
+                });
+                return candidates.front();
+            }
+            return {};
+        }
+
         bool hasUsableVs2022AndVulkan()
         {
             std::error_code ec;
@@ -88,10 +135,7 @@ namespace pipeline
             if (!hasVs)
                 return false;
 
-            wchar_t vkBuf[4096]{};
-            const DWORD vkLen = GetEnvironmentVariableW(L"VULKAN_SDK", vkBuf, 4096);
-            const bool hasVulkan = (vkLen > 0 && vkLen < 4096 && std::filesystem::exists(std::filesystem::path(vkBuf) / "Lib" / "vulkan-1.lib", ec));
-            return hasVulkan && !findCmakeExecutable().empty();
+            return !findVulkanSdkDir().empty() && !findCmakeExecutable().empty();
         }
 
         struct PortableToolchain
@@ -415,8 +459,11 @@ namespace pipeline
                 std::string cmakeExe;
                 PortableToolchain pt{};
                 std::filesystem::path buildDir;
+                std::filesystem::path vulkanSdkDir;
                 std::wstring prevPathEnv;
                 bool modifiedPath = false;
+                std::wstring prevVulkanSdkEnv;
+                bool modifiedVulkanSdk = false;
 
                 auto restorePathEnv = [&]() {
                     if (modifiedPath)
@@ -424,13 +471,28 @@ namespace pipeline
                         SetEnvironmentVariableW(L"PATH", prevPathEnv.empty() ? nullptr : prevPathEnv.c_str());
                         modifiedPath = false;
                     }
+                    if (modifiedVulkanSdk)
+                    {
+                        SetEnvironmentVariableW(L"VULKAN_SDK", prevVulkanSdkEnv.empty() ? nullptr : prevVulkanSdkEnv.c_str());
+                        modifiedVulkanSdk = false;
+                    }
                 };
 
                 if (useVs2022)
                 {
                     cmakeExe = findCmakeExecutable();
                     buildDir = paths.repoRoot / "out" / "build";
-                    emitLog(emit, "[TOOLCHAIN] Visual Studio 2022 + Vulkan SDK detectados.");
+                    vulkanSdkDir = findVulkanSdkDir();
+                    wchar_t curVk[4096]{};
+                    const DWORD curVkLen = GetEnvironmentVariableW(L"VULKAN_SDK", curVk, 4096);
+                    if (curVkLen > 0 && curVkLen < 4096)
+                        prevVulkanSdkEnv.assign(curVk, curVkLen);
+                    if (prevVulkanSdkEnv.empty() && !vulkanSdkDir.empty())
+                    {
+                        SetEnvironmentVariableW(L"VULKAN_SDK", vulkanSdkDir.c_str());
+                        modifiedVulkanSdk = true;
+                    }
+                    emitLog(emit, "[TOOLCHAIN] Visual Studio 2022 + Vulkan SDK detectados (" + pathu::toUtf8(vulkanSdkDir) + ").");
                 }
                 else
                 {
@@ -480,6 +542,7 @@ namespace pipeline
                         {
                             cfgCmd = "\"" + cmakeExe + "\" -S \"" + toForwardSlashes(pathu::toUtf8(paths.repoRoot)) +
                                      "\" -B \"" + toForwardSlashes(pathu::toUtf8(buildDir)) + "\" -G \"Visual Studio 17 2022\" -A x64"
+                                     " -DVulkan_ROOT=\"" + toForwardSlashes(pathu::toUtf8(vulkanSdkDir)) + "\""
                                      " -DPS2X_ENABLE_AGRESSIVE_LOGS=OFF -DPS2X_ENABLE_IOP_RPC_TRACE=OFF -DPS2X_RUNNER_UNITY_BUILD_BATCH_SIZE=256";
                         }
                         else
@@ -583,6 +646,7 @@ namespace pipeline
                 {
                     recfgCmd = "\"" + cmakeExe + "\" -S \"" + toForwardSlashes(pathu::toUtf8(paths.repoRoot)) +
                                "\" -B \"" + toForwardSlashes(pathu::toUtf8(buildDir)) + "\" -G \"Visual Studio 17 2022\" -A x64"
+                               " -DVulkan_ROOT=\"" + toForwardSlashes(pathu::toUtf8(vulkanSdkDir)) + "\""
                                " -DPS2X_ENABLE_AGRESSIVE_LOGS=OFF -DPS2X_ENABLE_IOP_RPC_TRACE=OFF -DPS2X_RUNNER_UNITY_BUILD_BATCH_SIZE=256";
                 }
                 else

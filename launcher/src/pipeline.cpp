@@ -9,6 +9,7 @@
 #include <windows.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -136,6 +137,54 @@ namespace pipeline
                 return false;
 
             return !findVulkanSdkDir().empty() && !findCmakeExecutable().empty();
+        }
+
+        struct BuildResourceBudget
+        {
+            double totalRamGb = 0.0;
+            double availRamGb = 0.0;
+            int cpuThreads = 1;
+            int maxJobs = 1;
+            int msbuildProjects = 0; // 0 => plain /m, >0 => /m:<N>
+            int unityBatchSize = 256;
+            bool enableLtcg = true;
+        };
+
+        BuildResourceBudget computeBuildResourceBudget()
+        {
+            BuildResourceBudget b{};
+            b.cpuThreads = std::max<int>(1, static_cast<int>(std::thread::hardware_concurrency()));
+
+            MEMORYSTATUSEX ms{};
+            ms.dwLength = sizeof(ms);
+            if (GlobalMemoryStatusEx(&ms))
+            {
+                constexpr double kGiB = 1024.0 * 1024.0 * 1024.0;
+                b.totalRamGb = static_cast<double>(ms.ullTotalPhys) / kGiB;
+                b.availRamGb = static_cast<double>(ms.ullAvailPhys) / kGiB;
+            }
+            else
+            {
+                b.totalRamGb = 16.0;
+                b.availRamGb = 10.0;
+            }
+
+            b.enableLtcg = (b.totalRamGb >= 24.0 && b.availRamGb >= 16.0);
+            b.unityBatchSize = (b.totalRamGb <= 12.0 || b.availRamGb < 7.0) ? 128 : 256;
+
+            if (b.totalRamGb >= 28.0 && b.availRamGb >= 18.0)
+            {
+                b.maxJobs = b.cpuThreads;
+                b.msbuildProjects = 0;
+            }
+            else
+            {
+                const double effectiveRamGb = std::min(b.totalRamGb, b.availRamGb + 4.0);
+                const int ramJobs = static_cast<int>(std::floor((effectiveRamGb - 2.5) / 2.0));
+                b.maxJobs = std::clamp(ramJobs, 1, b.cpuThreads);
+                b.msbuildProjects = 1;
+            }
+            return b;
         }
 
         struct PortableToolchain
@@ -456,6 +505,26 @@ namespace pipeline
                 }
 
                 const bool useVs2022 = hasUsableVs2022AndVulkan();
+                const BuildResourceBudget budget = computeBuildResourceBudget();
+                {
+                    char resMsg[256];
+                    std::snprintf(resMsg, sizeof(resMsg),
+                                  "[BUILD] Recursos detectados: RAM %.1f GB (%.1f GB disp.), %d hilos -> usando %d hilos, unity=%d, LTCG=%s",
+                                  budget.totalRamGb, budget.availRamGb, budget.cpuThreads,
+                                  budget.maxJobs, budget.unityBatchSize,
+                                  budget.enableLtcg ? "ON" : "OFF");
+                    emitLog(emit, resMsg);
+                }
+                const std::string unityArg = " -DPS2X_RUNNER_UNITY_BUILD_BATCH_SIZE=" + std::to_string(budget.unityBatchSize);
+                const std::string ltcgArg = std::string(" -DPS2X_ENABLE_LTCG=") + (budget.enableLtcg ? "ON" : "OFF");
+                const std::string mpArg = (budget.msbuildProjects > 0)
+                                              ? (" -DPS2X_MSVC_MP_JOBS=" + std::to_string(budget.maxJobs))
+                                              : " -DPS2X_MSVC_MP_JOBS=";
+                const std::string msbuildMArg = (budget.msbuildProjects > 0)
+                                                    ? (" /m:" + std::to_string(budget.msbuildProjects))
+                                                    : " /m";
+                const std::string ninjaJArg = " -j " + std::to_string(budget.maxJobs);
+
                 std::string cmakeExe;
                 PortableToolchain pt{};
                 std::filesystem::path buildDir;
@@ -545,7 +614,8 @@ namespace pipeline
                                      " -DCMAKE_POLICY_VERSION_MINIMUM=3.5"
                                      " -DVulkan_ROOT=\"" + toForwardSlashes(pathu::toUtf8(vulkanSdkDir)) + "\""
                                      " -DPS2X_BUILD_ANALYZER=OFF -DPS2X_BUILD_TEST=OFF -DPS2X_BUILD_STUDIO=OFF"
-                                     " -DPS2X_ENABLE_AGRESSIVE_LOGS=OFF -DPS2X_ENABLE_IOP_RPC_TRACE=OFF -DPS2X_RUNNER_UNITY_BUILD_BATCH_SIZE=256";
+                                     " -DPS2X_ENABLE_AGRESSIVE_LOGS=OFF -DPS2X_ENABLE_IOP_RPC_TRACE=OFF" +
+                                     unityArg + ltcgArg + mpArg;
                         }
                         else
                         {
@@ -557,7 +627,8 @@ namespace pipeline
                                      " -DCMAKE_RC_COMPILER=\"" + toForwardSlashes(pathu::toUtf8(pt.windresExe)) + "\""
                                      " -DCMAKE_MAKE_PROGRAM=\"" + toForwardSlashes(pathu::toUtf8(pt.ninjaExe)) + "\""
                                      " -DPS2X_BUILD_ANALYZER=OFF -DPS2X_BUILD_TEST=OFF -DPS2X_BUILD_STUDIO=OFF"
-                                     " -DPS2X_ENABLE_AGRESSIVE_LOGS=OFF -DPS2X_ENABLE_IOP_RPC_TRACE=OFF -DPS2X_RUNNER_UNITY_BUILD_BATCH_SIZE=256";
+                                     " -DPS2X_ENABLE_AGRESSIVE_LOGS=OFF -DPS2X_ENABLE_IOP_RPC_TRACE=OFF" +
+                                     unityArg + ltcgArg;
                         }
                         emitLog(emit, "> " + cfgCmd);
                         if (runProcessCapture(cfgCmd, paths.repoRoot, cancelFlag, emit) != 0)
@@ -574,8 +645,8 @@ namespace pipeline
                     {
                         emitProgress(emit, "recomp", 25.0, "Compilando herramienta ps2_recomp...", "Release x64");
                         const std::string buildRecompCmd = useVs2022
-                            ? ("\"" + cmakeExe + "\" --build \"" + pathu::toUtf8(buildDir) + "\" --config Release --target ps2_recomp -- /m")
-                            : ("\"" + cmakeExe + "\" --build \"" + pathu::toUtf8(buildDir) + "\" --target ps2_recomp");
+                            ? ("\"" + cmakeExe + "\" --build \"" + pathu::toUtf8(buildDir) + "\" --config Release --target ps2_recomp --" + msbuildMArg)
+                            : ("\"" + cmakeExe + "\" --build \"" + pathu::toUtf8(buildDir) + "\" --target ps2_recomp --" + ninjaJArg);
                         emitLog(emit, "> " + buildRecompCmd);
                         if (runProcessCapture(buildRecompCmd, paths.repoRoot, cancelFlag, emit) != 0 ||
                             !std::filesystem::exists(recompExe, ec))
@@ -651,7 +722,8 @@ namespace pipeline
                                " -DCMAKE_POLICY_VERSION_MINIMUM=3.5"
                                " -DVulkan_ROOT=\"" + toForwardSlashes(pathu::toUtf8(vulkanSdkDir)) + "\""
                                " -DPS2X_BUILD_RECOMP=OFF -DPS2X_BUILD_ANALYZER=OFF -DPS2X_BUILD_TEST=OFF -DPS2X_BUILD_STUDIO=OFF"
-                               " -DPS2X_ENABLE_AGRESSIVE_LOGS=OFF -DPS2X_ENABLE_IOP_RPC_TRACE=OFF -DPS2X_RUNNER_UNITY_BUILD_BATCH_SIZE=256";
+                               " -DPS2X_ENABLE_AGRESSIVE_LOGS=OFF -DPS2X_ENABLE_IOP_RPC_TRACE=OFF" +
+                               unityArg + ltcgArg + mpArg;
                 }
                 else
                 {
@@ -663,7 +735,8 @@ namespace pipeline
                                " -DCMAKE_RC_COMPILER=\"" + toForwardSlashes(pathu::toUtf8(pt.windresExe)) + "\""
                                " -DCMAKE_MAKE_PROGRAM=\"" + toForwardSlashes(pathu::toUtf8(pt.ninjaExe)) + "\""
                                " -DPS2X_BUILD_RECOMP=OFF -DPS2X_BUILD_ANALYZER=OFF -DPS2X_BUILD_TEST=OFF -DPS2X_BUILD_STUDIO=OFF"
-                               " -DPS2X_ENABLE_AGRESSIVE_LOGS=OFF -DPS2X_ENABLE_IOP_RPC_TRACE=OFF -DPS2X_RUNNER_UNITY_BUILD_BATCH_SIZE=256";
+                               " -DPS2X_ENABLE_AGRESSIVE_LOGS=OFF -DPS2X_ENABLE_IOP_RPC_TRACE=OFF" +
+                               unityArg + ltcgArg;
                 }
                 emitLog(emit, "> " + recfgCmd);
                 if (runProcessCapture(recfgCmd, paths.repoRoot, cancelFlag, emit) != 0)
@@ -680,8 +753,8 @@ namespace pipeline
 
                 emitProgress(emit, "build", 35.0, "Compilando ejecutable nativo (Vulkan + AVX2)...", "ps2EntryRunner.exe (puede tardar varios minutos la 1ra vez)");
                 const std::string buildRunnerCmd = useVs2022
-                    ? ("\"" + cmakeExe + "\" --build \"" + pathu::toUtf8(buildDir) + "\" --config Release --target ps2EntryRunner -- /m")
-                    : ("\"" + cmakeExe + "\" --build \"" + pathu::toUtf8(buildDir) + "\" --target ps2EntryRunner");
+                    ? ("\"" + cmakeExe + "\" --build \"" + pathu::toUtf8(buildDir) + "\" --config Release --target ps2EntryRunner --" + msbuildMArg)
+                    : ("\"" + cmakeExe + "\" --build \"" + pathu::toUtf8(buildDir) + "\" --target ps2EntryRunner --" + ninjaJArg);
                 emitLog(emit, "> " + buildRunnerCmd);
                 if (runProcessCapture(buildRunnerCmd, paths.repoRoot, cancelFlag, emit) != 0)
                 {

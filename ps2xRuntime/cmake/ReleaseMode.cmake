@@ -10,7 +10,6 @@ function(EnableFastReleaseMode TargetName)
                 /O2 # speed
                 /Ob2 # inline aggressively
                 /Oi # intrinsics
-                /GL # whole program opt
                 /Gy # function-level linking
                 /Gw # global data in COMDAT
                 /GF # string pooling
@@ -22,21 +21,30 @@ function(EnableFastReleaseMode TargetName)
                 /Qspectre- # Disable Spectre mitigations (faster)
             >
         )
+        if(PS2X_ENABLE_LTCG)
+            target_compile_options(${TargetName} PRIVATE
+                $<$<CONFIG:Release>:/GL> # whole program opt
+            )
+        endif()
 
         if(TARGET ${TargetName})
             target_link_options(${TargetName} PRIVATE
                 $<$<CONFIG:Release>:
-                    /LTCG # link-time code generation
                     /OPT:REF # remove unreferenced
                     /OPT:ICF # fold identical COMDATs
                 >
             )
+            if(PS2X_ENABLE_LTCG)
+                target_link_options(${TargetName} PRIVATE
+                    $<$<CONFIG:Release>:/LTCG> # link-time code generation
+                )
+            endif()
         endif()
     endif()
 
-    if(IPO_SUPPORTED AND NOT MINGW)
+    if(PS2X_ENABLE_LTCG AND IPO_SUPPORTED AND NOT MINGW)
         set_property(TARGET ${TargetName} PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE)
-    elseif(NOT MINGW)
+    elseif(PS2X_ENABLE_LTCG AND NOT MINGW)
         message(WARNING "Interprocedural optimization not supported: ${ipo_error}")
     endif()
 endfunction()

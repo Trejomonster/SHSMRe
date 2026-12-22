@@ -19,8 +19,8 @@ FetchContent_MakeAvailable(elfio)
 
 FetchContent_Declare(
     toml11
-    GIT_REPOSITORY https://github.com/ToruNiina/toml11.git
-    GIT_TAG v4.4.0
+    URL "https://github.com/ToruNiina/toml11/archive/refs/tags/v4.4.0.zip"
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FetchContent_MakeAvailable(toml11)
 

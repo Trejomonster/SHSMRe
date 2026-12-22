@@ -542,7 +542,9 @@ namespace pipeline
                         {
                             cfgCmd = "\"" + cmakeExe + "\" -S \"" + toForwardSlashes(pathu::toUtf8(paths.repoRoot)) +
                                      "\" -B \"" + toForwardSlashes(pathu::toUtf8(buildDir)) + "\" -G \"Visual Studio 17 2022\" -A x64"
+                                     " -DCMAKE_POLICY_VERSION_MINIMUM=3.5"
                                      " -DVulkan_ROOT=\"" + toForwardSlashes(pathu::toUtf8(vulkanSdkDir)) + "\""
+                                     " -DPS2X_BUILD_ANALYZER=OFF -DPS2X_BUILD_TEST=OFF -DPS2X_BUILD_STUDIO=OFF"
                                      " -DPS2X_ENABLE_AGRESSIVE_LOGS=OFF -DPS2X_ENABLE_IOP_RPC_TRACE=OFF -DPS2X_RUNNER_UNITY_BUILD_BATCH_SIZE=256";
                         }
                         else
@@ -646,7 +648,9 @@ namespace pipeline
                 {
                     recfgCmd = "\"" + cmakeExe + "\" -S \"" + toForwardSlashes(pathu::toUtf8(paths.repoRoot)) +
                                "\" -B \"" + toForwardSlashes(pathu::toUtf8(buildDir)) + "\" -G \"Visual Studio 17 2022\" -A x64"
+                               " -DCMAKE_POLICY_VERSION_MINIMUM=3.5"
                                " -DVulkan_ROOT=\"" + toForwardSlashes(pathu::toUtf8(vulkanSdkDir)) + "\""
+                               " -DPS2X_BUILD_RECOMP=OFF -DPS2X_BUILD_ANALYZER=OFF -DPS2X_BUILD_TEST=OFF -DPS2X_BUILD_STUDIO=OFF"
                                " -DPS2X_ENABLE_AGRESSIVE_LOGS=OFF -DPS2X_ENABLE_IOP_RPC_TRACE=OFF -DPS2X_RUNNER_UNITY_BUILD_BATCH_SIZE=256";
                 }
                 else
